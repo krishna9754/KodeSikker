@@ -18,6 +18,7 @@ import { ALL_LANGUAGES, ALL_QUESTS, ALL_TRACKS } from '../data/catalog';
 import { validateKotlinChallenge, type ValidationResult } from '../lib/codeValidator';
 import { sfx } from '../lib/sound';
 import { getStrings } from '../lib/i18n';
+import { explainQuestConcepts, getBreakdownLabels } from '../lib/conceptExplainer';
 import { VideoTutorView } from './VideoTutorView';
 
 interface QuestArenaViewProps {
@@ -58,6 +59,7 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
   const [result, setResult] = useState<ValidationResult | null>(null);
   const [showHints, setShowHints] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
+  const [showBreakdown, setShowBreakdown] = useState(true);
   const [showVideoHelp, setShowVideoHelp] = useState(false);
   const [shake, setShake] = useState(false);
 
@@ -83,6 +85,12 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
   const track = ALL_TRACKS.find((t) => t.id === quest.trackId);
   const langMeta = ALL_LANGUAGES.find((l) => l.trackIds.includes(quest.trackId)) ?? ALL_LANGUAGES[0];
   const t = getStrings(uiLanguage);
+  const breakdownLabels = getBreakdownLabels(uiLanguage);
+  const breakdownItems = explainQuestConcepts(
+    quest.challenge.solutionCode,
+    quest.challenge.prompt,
+    uiLanguage
+  );
   const currentIdx = ALL_QUESTS.findIndex((q) => q.id === quest.id);
   const nextQuest = ALL_QUESTS.slice(currentIdx + 1).find((q) => langMeta.trackIds.includes(q.trackId));
 
@@ -267,6 +275,13 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
 
               <div className="flex flex-wrap gap-2 pt-2">
                 <button
+                  onClick={() => setShowBreakdown((v) => !v)}
+                  className="px-3 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer hover:bg-cyan-500/25"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  {showBreakdown ? breakdownLabels.hideBtn : breakdownLabels.showBtn}
+                </button>
+                <button
                   onClick={() => setShowHints((v) => !v)}
                   className="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer hover:bg-amber-500/25"
                 >
@@ -299,6 +314,35 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
                       <li key={i}>{h}</li>
                     ))}
                   </ul>
+                </div>
+              )}
+
+              {showBreakdown && (
+                <div className="p-3.5 rounded-2xl bg-cyan-500/8 border border-cyan-500/35 space-y-2.5">
+                  <div className="text-xs font-display font-bold text-cyan-300 flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5" />
+                    {breakdownLabels.title}
+                  </div>
+                  <div className="space-y-2">
+                    {breakdownItems.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="p-2.5 rounded-xl bg-slate-950/75 border border-slate-800 space-y-1"
+                      >
+                        <div className="text-xs font-mono font-bold text-emerald-300">
+                          {item.term}
+                        </div>
+                        <div className="text-[11px] text-slate-200 leading-snug">
+                          <span className="font-semibold text-cyan-300">{breakdownLabels.whatLabel}: </span>
+                          {item.what}
+                        </div>
+                        <div className="text-[11px] text-slate-300 leading-snug">
+                          <span className="font-semibold text-amber-300">{breakdownLabels.whyLabel}: </span>
+                          {item.why}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 
