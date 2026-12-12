@@ -51,6 +51,8 @@ export type TrackId =
   | 'docker-core'
   | 'sysdesign-core';
 
+export type UiLanguage = 'hinglish' | 'en' | 'hi' | 'ta' | 'te' | 'kn' | 'bn';
+
 export type VideoLanguage = 'english' | 'hindi' | 'tamil' | 'telugu' | 'kannada' | 'bengali' | 'malayalam';
 
 export type LanguageCategory = 'Mobile' | 'Frontend' | 'Backend' | 'CS & Core' | 'Data & Cloud';
@@ -221,6 +223,7 @@ export type ArenaStage = 'learn' | 'code' | 'quiz';
 export interface UserProgress {
   playerName: string;
   selectedLanguage: LanguageId;
+  uiLanguage?: UiLanguage;
   videoLanguage?: VideoLanguage;
   lastQuestId?: string;
   lastQuestStage?: ArenaStage;

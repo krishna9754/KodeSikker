@@ -16,7 +16,8 @@ import {
   syncProgressToFirebase,
 } from './lib/firebaseSync';
 import { sfx } from './lib/sound';
-import type { ArenaStage, BugChallenge, ExamResult, LanguageId, NavTab, ProjectStep, Quest, UserProgress, VideoLanguage } from './types';
+import { getStrings, UI_LANGUAGE_OPTIONS } from './lib/i18n';
+import type { ArenaStage, BugChallenge, ExamResult, LanguageId, NavTab, ProjectStep, Quest, UiLanguage, UserProgress, VideoLanguage } from './types';
 
 export function App() {
   const [progress, setProgress] = useState<UserProgress>(() => loadLocalProgress());
@@ -202,6 +203,15 @@ export function App() {
     setProgress((prev) => ({ ...prev, videoLanguage }));
   };
 
+  const handleSelectUiLanguage = (uiLanguage: UiLanguage) => {
+    sfx.click(progress.soundEnabled);
+    setProgress((prev) => ({ ...prev, uiLanguage }));
+    const opt = UI_LANGUAGE_OPTIONS.find((o) => o.id === uiLanguage);
+    showToast(`${opt?.flag ?? '🌐'} Language: ${opt?.label ?? uiLanguage}`);
+  };
+
+  const t = getStrings(progress.uiLanguage);
+
   const handleSelectTab = (tab: NavTab) => {
     sfx.click(progress.soundEnabled);
     setActiveTab(tab);
@@ -215,6 +225,7 @@ export function App() {
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
         onSelectLanguage={handleSelectLanguage}
+        onSelectUiLanguage={handleSelectUiLanguage}
         onToggleSound={handleToggleSound}
         onRefillHearts={handleRefillHearts}
       />
@@ -239,6 +250,7 @@ export function App() {
             savedDraft={progress.draftCodes?.[activeQuest.id]}
             isCompleted={progress.completedQuests.includes(activeQuest.id)}
             soundEnabled={progress.soundEnabled}
+            uiLanguage={progress.uiLanguage}
             videoLanguage={progress.videoLanguage ?? 'hindi'}
             onChangeVideoLanguage={handleChangeVideoLanguage}
             onBack={() => handleSelectTab('map')}
@@ -292,7 +304,7 @@ export function App() {
       </main>
 
       <footer className="border-t border-slate-800/70 py-5 px-4 text-center text-xs text-slate-500">
-        Kode Sikker • 23 Languages &amp; Frameworks • Multi-Language Video Tutor (Hindi, English, Tamil, Telugu &amp; more)
+        {t.footer}
       </footer>
 
       {/* Floating Game Toast */}

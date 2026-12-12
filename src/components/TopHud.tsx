@@ -17,15 +17,17 @@ import {
   Search,
   Tv2,
 } from 'lucide-react';
-import type { LanguageCategory, LanguageId, NavTab, UserProgress } from '../types';
+import type { LanguageCategory, LanguageId, NavTab, UiLanguage, UserProgress } from '../types';
 import { getLevelInfo } from '../lib/firebaseSync';
 import { ALL_LANGUAGES, ALL_QUESTS } from '../data/catalog';
+import { getStrings, UI_LANGUAGE_OPTIONS } from '../lib/i18n';
 
 interface TopHudProps {
   progress: UserProgress;
   activeTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
   onSelectLanguage: (langId: LanguageId) => void;
+  onSelectUiLanguage: (uiLang: UiLanguage) => void;
   onToggleSound: () => void;
   onRefillHearts: () => void;
 }
@@ -47,6 +49,7 @@ export const TopHud: React.FC<TopHudProps> = ({
   activeTab,
   onSelectTab,
   onSelectLanguage,
+  onSelectUiLanguage,
   onToggleSound,
   onRefillHearts,
 }) => {
@@ -54,6 +57,7 @@ export const TopHud: React.FC<TopHudProps> = ({
   const [langQuery, setLangQuery] = useState('');
   const lvl = getLevelInfo(progress.xp);
   const currentLang = ALL_LANGUAGES.find((l) => l.id === progress.selectedLanguage) ?? ALL_LANGUAGES[0];
+  const t = getStrings(progress.uiLanguage);
 
   const filteredLangs = useMemo(() => {
     const q = langQuery.trim().toLowerCase();
@@ -186,6 +190,21 @@ export const TopHud: React.FC<TopHudProps> = ({
               )}
             </div>
 
+            {/* Website UI Language Switcher (Hinglish, English, Hindi, Tamil, Telugu, etc.) */}
+            <select
+              value={progress.uiLanguage ?? 'hinglish'}
+              onChange={(e) => onSelectUiLanguage(e.target.value as UiLanguage)}
+              aria-label="Website display language"
+              title="Change website language (Hinglish, English, Hindi, Tamil, Telugu...)"
+              className="bg-slate-900/95 border border-violet-500/50 hover:border-violet-400 focus:outline-none rounded-xl px-2.5 py-1.5 text-xs font-display font-bold text-violet-200 cursor-pointer"
+            >
+              {UI_LANGUAGE_OPTIONS.map((opt) => (
+                <option key={opt.id} value={opt.id} className="bg-slate-900 text-white">
+                  {opt.flag} {opt.label}
+                </option>
+              ))}
+            </select>
+
             {/* XP Bar */}
             <div className="hidden lg:flex flex-col gap-1 min-w-[150px] bg-slate-900/90 border border-slate-700/70 rounded-xl px-3 py-1.5">
               <div className="flex items-center justify-between text-[11px] font-semibold">
@@ -254,7 +273,7 @@ export const TopHud: React.FC<TopHudProps> = ({
                 }`}
               >
                 {item.icon}
-                {item.label}
+                {t.nav[item.id]}
                 {item.id === 'firebase' && progress.firebaseEnabled && (
                   <span className="w-2 h-2 rounded-full bg-emerald-400 ml-0.5" title="Firebase Connected" />
                 )}

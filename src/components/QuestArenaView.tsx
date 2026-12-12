@@ -13,10 +13,11 @@ import {
   Tv2,
   XCircle,
 } from 'lucide-react';
-import type { ArenaStage, Quest, VideoLanguage } from '../types';
+import type { ArenaStage, Quest, UiLanguage, VideoLanguage } from '../types';
 import { ALL_LANGUAGES, ALL_QUESTS, ALL_TRACKS } from '../data/catalog';
 import { validateKotlinChallenge, type ValidationResult } from '../lib/codeValidator';
 import { sfx } from '../lib/sound';
+import { getStrings } from '../lib/i18n';
 import { VideoTutorView } from './VideoTutorView';
 
 interface QuestArenaViewProps {
@@ -25,6 +26,7 @@ interface QuestArenaViewProps {
   savedDraft?: string;
   isCompleted: boolean;
   soundEnabled: boolean;
+  uiLanguage?: UiLanguage;
   videoLanguage: VideoLanguage;
   onChangeVideoLanguage: (lang: VideoLanguage) => void;
   onBack: () => void;
@@ -41,6 +43,7 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
   savedDraft,
   isCompleted,
   soundEnabled,
+  uiLanguage,
   videoLanguage,
   onChangeVideoLanguage,
   onBack,
@@ -79,6 +82,7 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
 
   const track = ALL_TRACKS.find((t) => t.id === quest.trackId);
   const langMeta = ALL_LANGUAGES.find((l) => l.trackIds.includes(quest.trackId)) ?? ALL_LANGUAGES[0];
+  const t = getStrings(uiLanguage);
   const currentIdx = ALL_QUESTS.findIndex((q) => q.id === quest.id);
   const nextQuest = ALL_QUESTS.slice(currentIdx + 1).find((q) => langMeta.trackIds.includes(q.trackId));
 
@@ -125,7 +129,7 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
           className="game-btn game-btn-ghost px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Map
+          {t.arena.backToMap}
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -134,7 +138,7 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
             className="px-3 py-1.5 rounded-full text-xs font-display font-bold bg-rose-500/20 border border-rose-400/60 text-rose-200 hover:bg-rose-500/30 flex items-center gap-1.5 cursor-pointer transition"
           >
             <Tv2 className="w-3.5 h-3.5" />
-            {showVideoHelp ? 'Hide Video Help' : 'Stuck? Watch Video'}
+            {showVideoHelp ? t.arena.hideVideo : t.arena.watchVideo}
           </button>
           <span
             className="px-3 py-1 rounded-full text-xs font-bold border"
@@ -192,9 +196,9 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
         {/* Stage Switcher */}
         <div className="mt-5 grid grid-cols-3 gap-2 max-w-xl">
           {[
-            { id: 'learn' as ArenaStage, label: '1. Learn', icon: <BookOpen className="w-4 h-4" /> },
-            { id: 'code' as ArenaStage, label: '2. Code Battle', icon: <Code2 className="w-4 h-4" /> },
-            { id: 'quiz' as ArenaStage, label: '3. Mini Quiz', icon: <HelpCircle className="w-4 h-4" /> },
+            { id: 'learn' as ArenaStage, label: t.arena.stageLearn, icon: <BookOpen className="w-4 h-4" /> },
+            { id: 'code' as ArenaStage, label: t.arena.stageCode, icon: <Code2 className="w-4 h-4" /> },
+            { id: 'quiz' as ArenaStage, label: t.arena.stageQuiz, icon: <HelpCircle className="w-4 h-4" /> },
           ].map((s) => (
             <button
               key={s.id}
@@ -244,7 +248,7 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
               onClick={() => changeStage('code')}
               className="game-btn game-btn-mint px-6 py-3 rounded-xl text-sm flex items-center gap-2 cursor-pointer"
             >
-              Start Code Battle ⚔️
+              {t.arena.startCodeBattle}
             </button>
           </div>
         </div>
@@ -267,7 +271,7 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
                   className="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer hover:bg-amber-500/25"
                 >
                   <Lightbulb className="w-3.5 h-3.5" />
-                  {showHints ? 'Hide Hints' : 'Show Hints'}
+                  {showHints ? t.arena.hideHints : t.arena.showHints}
                 </button>
                 <button
                   onClick={() => setShowSolution((v) => !v)}
@@ -403,7 +407,7 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
                 className="game-btn game-btn-primary px-6 py-2.5 rounded-xl text-sm flex items-center gap-2 cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-white" />
-                Check & Run Code
+                {t.arena.checkRun}
               </button>
             </div>
           </div>

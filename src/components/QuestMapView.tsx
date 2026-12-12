@@ -2,6 +2,7 @@ import React from 'react';
 import { CheckCircle2, Lock, Play, Sparkles, Swords, Trophy, AlertTriangle, Tv2 } from 'lucide-react';
 import { ALL_LANGUAGES, ALL_QUESTS, ALL_TRACKS } from '../data/catalog';
 import { computeBadges, getLevelInfo } from '../lib/firebaseSync';
+import { getStrings } from '../lib/i18n';
 import type { ArenaStage, LanguageId, Quest, UserProgress } from '../types';
 
 interface QuestMapViewProps {
@@ -31,6 +32,7 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
   onGoToVideos,
 }) => {
   const currentLang = ALL_LANGUAGES.find((l) => l.id === progress.selectedLanguage) ?? ALL_LANGUAGES[0];
+  const t = getStrings(progress.uiLanguage);
   const visibleTracks = ALL_TRACKS.filter((t) => currentLang.trackIds.includes(t.id));
   const visibleQuests = ALL_QUESTS.filter((q) => currentLang.trackIds.includes(q.trackId));
 
@@ -76,14 +78,14 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
               Kode Sikker • {progress.playerName} • LVL {lvl.level} {lvl.title}
             </div>
             <h1 className="text-3xl sm:text-4xl font-display font-bold leading-tight text-white">
-              Har Coding Language ko{' '}
+              {t.hero.titlePrefix}{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-cyan-300 to-emerald-400">
-                Game Ki Tarah
+                {t.hero.titleHighlight}
               </span>{' '}
-              Seekho!
+              {t.hero.titleSuffix}
             </h1>
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              Kotlin, Jetpack Compose, Python, JavaScript, TypeScript, Java, C, C++, Go, Rust, Swift, Flutter & SQL — apni pasand ki language chuno, coding arena me galtiyon par live Hinglish hints paao, pro exams do aur XP kamao!
+              {t.hero.subtitle}
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <button
@@ -98,20 +100,20 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
                 className="game-btn game-btn-cyan px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 cursor-pointer"
               >
                 <Tv2 className="w-4 h-4" />
-                Video Tutor
+                {t.hero.videoBtn}
               </button>
               <button
                 onClick={onGoToBugHunt}
                 className="game-btn game-btn-amber px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 cursor-pointer"
               >
                 <Swords className="w-4 h-4" />
-                Bug Hunt
+                {t.hero.bugHuntBtn}
               </button>
               <button
                 onClick={onGoToProjects}
                 className="game-btn game-btn-ghost px-4 py-2.5 rounded-xl text-sm cursor-pointer"
               >
-                App Projects
+                {t.hero.projectsBtn}
               </button>
             </div>
           </div>
@@ -119,7 +121,7 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
           {/* Mini Stat Cards */}
           <div className="grid grid-cols-2 gap-3 shrink-0 lg:w-72">
             <div className="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-4">
-              <div className="text-xs text-slate-400">All Quests Done</div>
+              <div className="text-xs text-slate-400">{t.stats.questsDone}</div>
               <div className="text-2xl font-display font-bold text-emerald-400 mt-0.5">
                 {doneCount}/{totalQuests}
               </div>
@@ -128,23 +130,23 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
               </div>
             </div>
             <div className="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-4">
-              <div className="text-xs text-slate-400">Exams Passed</div>
+              <div className="text-xs text-slate-400">{t.stats.examsPassed}</div>
               <div className="text-2xl font-display font-bold text-amber-300 mt-0.5">
                 {progress.examHistory.filter((e) => e.passed).length}
               </div>
               <button onClick={onGoToExams} className="text-[11px] text-cyan-400 hover:underline mt-1 cursor-pointer">
-                Take pro test →
+                {t.stats.takeTest}
               </button>
             </div>
             <div className="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-4">
-              <div className="text-xs text-slate-400">Bugs Caught</div>
+              <div className="text-xs text-slate-400">{t.stats.bugsCaught}</div>
               <div className="text-2xl font-display font-bold text-rose-400 mt-0.5">
                 {progress.solvedBugs.length}
               </div>
               <div className="text-[11px] text-slate-500 mt-1">Best: {progress.bugHighScore} pts</div>
             </div>
             <div className="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-4">
-              <div className="text-xs text-slate-400">Badges Earned</div>
+              <div className="text-xs text-slate-400">{t.stats.badgesEarned}</div>
               <div className="text-2xl font-display font-bold text-violet-400 mt-0.5">
                 {unlockedBadges}/{badges.length}
               </div>
@@ -159,13 +161,13 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
         <section className="game-card rounded-3xl p-5 border-2 border-emerald-400/50 bg-gradient-to-r from-emerald-500/12 via-cyan-500/10 to-violet-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-              <span>▶ Continue Where You Left Off</span>
+              <span>{t.resume.badge}</span>
               <span className="px-2 py-0.5 rounded-full bg-slate-900/90 border border-emerald-500/40 text-cyan-300">
                 {stageLabel[resumeStage]}
               </span>
               {hasResumeDraft && (
                 <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300">
-                  Draft Saved
+                  {t.resume.draftSaved}
                 </span>
               )}
             </div>
@@ -173,7 +175,7 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
               {resumeLang?.icon} {resumeQuest.title}
             </div>
             <div className="text-xs text-slate-300">
-              {resumeLang?.name} • {resumeQuest.level} • Wahin se start hoga jahan tumne back kiya tha!
+              {resumeLang?.name} • {resumeQuest.level} • {t.resume.hint}
             </div>
           </div>
           <button
@@ -181,7 +183,7 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
             className="game-btn game-btn-mint px-5 py-3 rounded-xl text-sm flex items-center justify-center gap-2 shrink-0 cursor-pointer"
           >
             <Play className="w-4 h-4 fill-slate-950" />
-            Resume Now
+            {t.resume.button}
           </button>
         </section>
       )}
@@ -197,7 +199,7 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
           </div>
           <div className="min-w-0">
             <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
-              Selected Learning World ({ALL_LANGUAGES.length} Available)
+              {t.map.selectedWorld} ({ALL_LANGUAGES.length})
             </div>
             <div className="font-display font-bold text-base text-white truncate">
               {currentLang.name} <span className="text-slate-400 font-normal text-xs">— {currentLang.tagline}</span>
@@ -226,7 +228,7 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
       <section className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-2xl font-display font-bold text-white flex items-center gap-2">
-            {currentLang.icon} {currentLang.name} Quest Map
+            {currentLang.icon} {currentLang.name} {t.map.questMapSuffix}
           </h2>
           <span className="text-xs text-slate-400 font-mono">Beginner → Intermediate → Advanced → Boss</span>
         </div>
@@ -329,7 +331,7 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
           <div className="flex items-center justify-between">
             <h3 className="font-display font-bold text-xl text-white flex items-center gap-2">
               <Trophy className="w-5 h-5 text-amber-400" />
-              Achievement Badges
+              {t.map.badgesTitle}
             </h3>
             <span className="text-xs text-slate-400">
               {unlockedBadges} / {badges.length} Unlocked
@@ -360,14 +362,14 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
         <div className="game-card rounded-3xl p-6 space-y-4">
           <h3 className="font-display font-bold text-xl text-white flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-rose-400" />
-            Recent Mistakes Log
+            {t.map.mistakesTitle}
           </h3>
           {progress.mistakeLog.length === 0 ? (
             <div className="p-5 rounded-2xl bg-slate-900/60 border border-dashed border-slate-700 text-center space-y-2">
               <div className="text-3xl">🛡️</div>
-              <div className="text-sm font-semibold text-slate-200">Clean Record!</div>
+              <div className="text-sm font-semibold text-slate-200">{t.map.cleanRecord}</div>
               <p className="text-xs text-slate-400">
-                Jab bhi Code Arena me galti hogi, hum yahan save karenge taaki tum revision karke strong ban sako.
+                {t.map.cleanRecordSub}
               </p>
             </div>
           ) : (
