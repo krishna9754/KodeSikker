@@ -1,0 +1,245 @@
+import React, { useEffect, useState } from 'react';
+import { TopHud } from './components/TopHud';
+import { QuestMapView } from './components/QuestMapView';
+import { QuestArenaView } from './components/QuestArenaView';
+import { ExamsView } from './components/ExamsView';
+import { ProjectsView } from './components/ProjectsView';
+import { BugHuntView } from './components/BugHuntView';
+import { FirebaseModalView } from './components/FirebaseModalView';
+import { QUESTS } from './data/curriculum';
+import {
+  createDefaultProgress,
+  loadLocalProgress,
+  loadSavedFirebaseConfig,
+  saveLocalProgress,
+  syncProgressToFirebase,
+} from './lib/firebaseSync';
+import { sfx } from './lib/sound';
+import type { BugChallenge, ExamResult, NavTab, ProjectStep, Quest, UserProgress } from './types';
+
+export function App() {
+  const [progress, setProgress] = useState<UserProgress>(() => loadLocalProgress());
+  const [activeTab, setActiveTab] = useState<NavTab>('map');
+  const [activeQuest, setActiveQuest] = useState<Quest>(QUESTS[0]);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast((curr) => (curr === msg ? null : curr)), 3200);
+  };
+
+  // Auto-save locally whenever progress changes
+  useEffect(() => {
+    saveLocalProgress(progress);
+  }, [progress]);
+
+  // Helper to silently cloud-sync if user connected Firebase
+  const tryCloudSync = (updated: UserProgress) => {
+    const cfg = loadSavedFirebaseConfig();
+    if (cfg && updated.firebaseEnabled) {
+      syncProgressToFirebase(cfg, updated).catch(() => {});
+    }
+  };
+
+  const handleStartQuest = (quest: Quest) => {
+    sfx.click(progress.soundEnabled);
+    setActiveQuest(quest);
+    setActiveTab('arena');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCompleteQuest = (quest: Quest) => {
+    setProgress((prev) => {
+      if (prev.completedQuests.includes(quest.id)) return prev;
+      const updated: UserProgress = {
+        ...prev,
+        xp: prev.xp + quest.xp,
+        completedQuests: [...prev.completedQuests, quest.id],
+      };
+      tryCloudSync(updated);
+      return updated;
+    });
+    sfx.levelUp(progress.soundEnabled);
+    showToast(`🎉 Quest Cleared! +${quest.xp} XP earned`);
+  };
+
+  const handleRecordMistake = (questTitle: string, errorTitle: string, errorHint: string) => {
+    setProgress((prev) => {
+      const nextHearts = Math.max(1, prev.hearts - 1);
+      const entry = {
+        id: `m-${Date.now()}`,
+        questTitle,
+        errorTitle,
+        errorHint,
+        timestamp: new Date().toLocaleTimeString(),
+      };
+      return {
+        ...prev,
+        hearts: nextHearts,
+        mistakeLog: [entry, ...prev.mistakeLog].slice(0, 20),
+      };
+    });
+  };
+
+  const handleFinishExam = (result: ExamResult) => {
+    setProgress((prev) => {
+      const updated: UserProgress = {
+        ...prev,
+        xp: prev.xp + result.xpEarned,
+        examHistory: [result, ...prev.examHistory].slice(0, 30),
+      };
+      tryCloudSync(updated);
+      return updated;
+    });
+    showToast(
+      result.passed
+        ? `🏆 Exam Passed (${result.grade})! +${result.xpEarned} XP`
+        : `Exam complete! +${result.xpEarned} XP — keep practicing!`
+    );
+  };
+
+  const handleToggleProjectStep = (step: ProjectStep) => {
+    setProgress((prev) => {
+      const already = prev.completedProjectSteps.includes(step.id);
+      const completedProjectSteps = already
+        ? prev.completedProjectSteps.filter((id) => id !== step.id)
+        : [...prev.completedProjectSteps, step.id];
+      const xpDelta = already ? -step.xp : step.xp;
+      const updated: UserProgress = {
+        ...prev,
+        xp: Math.max(0, prev.xp + xpDelta),
+        completedProjectSteps,
+      };
+      if (!already) {
+        sfx.badge(prev.soundEnabled);
+        showToast(`🚀 Milestone Done! +${step.xp} XP`);
+      } else {
+        sfx.click(prev.soundEnabled);
+      }
+      tryCloudSync(updated);
+      return updated;
+    });
+  };
+
+  const handleBugSolved = (bug: BugChallenge, comboScore: number) => {
+    setProgress((prev) => {
+      const firstTime = !prev.solvedBugs.includes(bug.id);
+      const updated: UserProgress = {
+        ...prev,
+        xp: prev.xp + (firstTime ? bug.xp : Math.round(bug.xp * 0.25)),
+        solvedBugs: firstTime ? [...prev.solvedBugs, bug.id] : prev.solvedBugs,
+        bugHighScore: Math.max(prev.bugHighScore, comboScore),
+      };
+      tryCloudSync(updated);
+      return updated;
+    });
+    showToast(`🐞 Bug Caught! +${bug.xp} XP`);
+  };
+
+  const handleWrongBugPick = () => {
+    setProgress((prev) => ({
+      ...prev,
+      hearts: Math.max(1, prev.hearts - 1),
+    }));
+  };
+
+  const handleToggleSound = () => {
+    setProgress((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }));
+  };
+
+  const handleRefillHearts = () => {
+    setProgress((prev) => {
+      if (prev.hearts >= prev.maxHearts) return prev;
+      sfx.badge(prev.soundEnabled);
+      showToast('❤️ Hearts fully restored! Keep learning!');
+      return { ...prev, hearts: prev.maxHearts };
+    });
+  };
+
+  const handleSelectTab = (tab: NavTab) => {
+    sfx.click(progress.soundEnabled);
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <TopHud
+        progress={progress}
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
+        onToggleSound={handleToggleSound}
+        onRefillHearts={handleRefillHearts}
+      />
+
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8">
+        {activeTab === 'map' && (
+          <QuestMapView
+            progress={progress}
+            onStartQuest={handleStartQuest}
+            onGoToExams={() => handleSelectTab('exams')}
+            onGoToProjects={() => handleSelectTab('projects')}
+            onGoToBugHunt={() => handleSelectTab('bughunt')}
+          />
+        )}
+
+        {activeTab === 'arena' && (
+          <QuestArenaView
+            quest={activeQuest}
+            isCompleted={progress.completedQuests.includes(activeQuest.id)}
+            soundEnabled={progress.soundEnabled}
+            onBack={() => handleSelectTab('map')}
+            onSelectQuest={handleStartQuest}
+            onCompleteQuest={handleCompleteQuest}
+            onRecordMistake={handleRecordMistake}
+          />
+        )}
+
+        {activeTab === 'exams' && (
+          <ExamsView progress={progress} onFinishExam={handleFinishExam} />
+        )}
+
+        {activeTab === 'projects' && (
+          <ProjectsView progress={progress} onToggleStep={handleToggleProjectStep} />
+        )}
+
+        {activeTab === 'bughunt' && (
+          <BugHuntView
+            progress={progress}
+            onBugSolved={handleBugSolved}
+            onWrongPick={handleWrongBugPick}
+          />
+        )}
+
+        {activeTab === 'firebase' && (
+          <FirebaseModalView
+            progress={progress}
+            onUpdateName={(playerName) => setProgress((prev) => ({ ...prev, playerName }))}
+            onImportProgress={(data) => {
+              setProgress(data);
+              showToast('☁️ Progress synced!');
+            }}
+            onResetProgress={() => {
+              const fresh = createDefaultProgress();
+              setProgress(fresh);
+              saveLocalProgress(fresh);
+            }}
+          />
+        )}
+      </main>
+
+      <footer className="border-t border-slate-800/70 py-5 px-4 text-center text-xs text-slate-500">
+        DroidQuest Arena • Gamified Kotlin, Jetpack Compose, Retrofit, MVC/MVP/MVVM & Firebase Academy
+      </footer>
+
+      {/* Floating Game Toast */}
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 px-5 py-3 rounded-2xl bg-[#131b30] border-2 border-emerald-400/70 shadow-2xl shadow-emerald-500/20 text-sm font-display font-bold text-white animate-float">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;

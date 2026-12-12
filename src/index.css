@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Chakra Petch", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #080c15;
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(127, 82, 255, 0.14), transparent 38%),
+      radial-gradient(circle at 85% 20%, rgba(0, 229, 160, 0.10), transparent 35%),
+      radial-gradient(circle at 50% 90%, rgba(0, 210, 255, 0.08), transparent 40%),
+      linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    background-attachment: fixed;
+    color: #f1f5f9;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, textarea.code-editor {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Tactile Game-UI 3D Buttons & Cards */
+.game-card {
+  background: linear-gradient(160deg, rgba(20, 27, 45, 0.94), rgba(13, 18, 32, 0.96));
+  border: 2px solid rgba(100, 116, 139, 0.28);
+  box-shadow: 0 6px 0 rgba(5, 8, 16, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.15s ease;
+}
+
+.game-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(127, 82, 255, 0.65);
+  box-shadow: 0 8px 0 rgba(5, 8, 16, 0.75), 0 0 24px rgba(127, 82, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.game-btn {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border-bottom-width: 4px;
+  transition: transform 0.08s ease, border-bottom-width 0.08s ease, filter 0.15s ease;
+}
+
+.game-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.game-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  border-bottom-width: 1px;
+}
+
+.game-btn-primary {
+  background: linear-gradient(180deg, #8b5cf6, #6d28d9);
+  border-color: #4c1d95;
+  color: #fff;
+  box-shadow: 0 0 18px rgba(139, 92, 246, 0.35);
+}
+
+.game-btn-mint {
+  background: linear-gradient(180deg, #10b981, #059669);
+  border-color: #065f46;
+  color: #041c14;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.32);
+}
+
+.game-btn-amber {
+  background: linear-gradient(180deg, #fbbf24, #d97706);
+  border-color: #92400e;
+  color: #1f1000;
+}
+
+.game-btn-cyan {
+  background: linear-gradient(180deg, #22d3ee, #0284c7);
+  border-color: #075985;
+  color: #041824;
+}
+
+.game-btn-ghost {
+  background: rgba(30, 41, 59, 0.8);
+  border-color: rgba(15, 23, 42, 0.95);
+  color: #e2e8f0;
+}
+
+/* Glowing XP Bar */
+.xp-bar-fill {
+  background: linear-gradient(90deg, #7f52ff, #00d2ff, #00e5a0);
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.animate-float {
+  animation: floatSlow 3.5s ease-in-out infinite;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.animate-shake {
+  animation: shake 0.35s ease-in-out;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0b101d;
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #6366f1;
+}

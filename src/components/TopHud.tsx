@@ -1,0 +1,141 @@
+import React from 'react';
+import { Flame, Heart, ShieldCheck, Volume2, VolumeX, Zap, Map, FileCode2, Award, Rocket, Bug, Cloud } from 'lucide-react';
+import type { NavTab, UserProgress } from '../types';
+import { getLevelInfo } from '../lib/firebaseSync';
+
+interface TopHudProps {
+  progress: UserProgress;
+  activeTab: NavTab;
+  onSelectTab: (tab: NavTab) => void;
+  onToggleSound: () => void;
+  onRefillHearts: () => void;
+}
+
+const NAV_ITEMS: { id: NavTab; label: string; icon: React.ReactNode }[] = [
+  { id: 'map', label: 'Quest Map', icon: <Map className="w-4 h-4" /> },
+  { id: 'arena', label: 'Code Arena', icon: <FileCode2 className="w-4 h-4" /> },
+  { id: 'exams', label: 'Pro Tests', icon: <Award className="w-4 h-4" /> },
+  { id: 'projects', label: 'Projects', icon: <Rocket className="w-4 h-4" /> },
+  { id: 'bughunt', label: 'Bug Hunt', icon: <Bug className="w-4 h-4" /> },
+  { id: 'firebase', label: 'Cloud Data', icon: <Cloud className="w-4 h-4" /> },
+];
+
+export const TopHud: React.FC<TopHudProps> = ({
+  progress,
+  activeTab,
+  onSelectTab,
+  onToggleSound,
+  onRefillHearts,
+}) => {
+  const lvl = getLevelInfo(progress.xp);
+
+  return (
+    <header className="sticky top-0 z-40 border-b-2 border-slate-800/90 bg-[#090d16]/90 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Brand + Level Badge */}
+          <button
+            onClick={() => onSelectTab('map')}
+            className="flex items-center gap-3 text-left group cursor-pointer"
+          >
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-500 via-indigo-600 to-cyan-500 p-0.5 shadow-lg shadow-violet-600/30 group-hover:scale-105 transition-transform">
+              <div className="w-full h-full rounded-[10px] bg-[#0e1424] flex items-center justify-center text-xl">
+                🤖
+              </div>
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-display font-bold text-lg tracking-wide text-white">
+                  DROID<span className="text-emerald-400">QUEST</span>
+                </span>
+                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-violet-500/20 text-violet-300 border border-violet-500/40">
+                  Arena
+                </span>
+              </div>
+              <div className="text-xs text-slate-400 flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                <span>LVL {lvl.level}</span>
+                <span className="text-slate-600">•</span>
+                <span className="text-slate-300 font-medium">{lvl.title}</span>
+              </div>
+            </div>
+          </button>
+
+          {/* Player Stats HUD */}
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+            {/* XP Bar */}
+            <div className="hidden md:flex flex-col gap-1 min-w-[165px] bg-slate-900/90 border border-slate-700/70 rounded-xl px-3 py-1.5">
+              <div className="flex items-center justify-between text-[11px] font-semibold">
+                <span className="flex items-center gap-1 text-amber-300">
+                  <Zap className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                  {progress.xp} XP
+                </span>
+                <span className="text-slate-400">
+                  {lvl.currentXp}/{lvl.neededXp}
+                </span>
+              </div>
+              <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div
+                  className="h-full xp-bar-fill rounded-full transition-all duration-500"
+                  style={{ width: `${Math.max(4, lvl.percent)}%` }}
+                />
+              </div>
+            </div>
+
+            {/* Streak */}
+            <div
+              title="Daily study streak"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/35 text-amber-300 font-display font-bold text-sm"
+            >
+              <Flame className="w-4 h-4 fill-amber-400 text-amber-400" />
+              {progress.streak}d
+            </div>
+
+            {/* Hearts */}
+            <button
+              onClick={onRefillHearts}
+              title={progress.hearts < progress.maxHearts ? 'Click to refill hearts!' : 'Full hearts'}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/35 text-rose-300 font-display font-bold text-sm hover:bg-rose-500/20 transition cursor-pointer"
+            >
+              <Heart className="w-4 h-4 fill-rose-500 text-rose-500" />
+              {progress.hearts}/{progress.maxHearts}
+            </button>
+
+            {/* Sound Toggle */}
+            <button
+              onClick={onToggleSound}
+              title={progress.soundEnabled ? 'Mute SFX' : 'Enable SFX'}
+              className="p-2 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white hover:border-slate-500 transition cursor-pointer"
+            >
+              {progress.soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-slate-500" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Navigation Bar */}
+        <nav className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1">
+          {NAV_ITEMS.map((item) => {
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => onSelectTab(item.id)}
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold whitespace-nowrap transition cursor-pointer ${
+                  active
+                    ? 'bg-violet-600/90 text-white border-b-2 border-violet-300 shadow-md shadow-violet-600/30'
+                    : 'bg-slate-900/60 text-slate-400 hover:text-slate-100 hover:bg-slate-800/80 border border-slate-800'
+                }`}
+              >
+                {item.icon}
+                {item.label}
+                {item.id === 'firebase' && progress.firebaseEnabled && (
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 ml-0.5" title="Firebase Connected" />
+                )}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+    </header>
+  );
+};
