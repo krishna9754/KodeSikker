@@ -3,7 +3,7 @@ import { CheckCircle2, Globe2, Lock, Play, Sparkles, Swords, Trophy, AlertTriang
 import { QUESTS, TRACKS } from '../data/curriculum';
 import { EXTRA_QUESTS, EXTRA_TRACKS, LANGUAGES } from '../data/languages';
 import { computeBadges, getLevelInfo } from '../lib/firebaseSync';
-import type { LanguageId, Quest, UserProgress } from '../types';
+import type { ArenaStage, LanguageId, Quest, UserProgress } from '../types';
 
 const ALL_TRACKS = [...TRACKS, ...EXTRA_TRACKS];
 const ALL_QUESTS = [...QUESTS, ...EXTRA_QUESTS];
@@ -11,7 +11,7 @@ const ALL_QUESTS = [...QUESTS, ...EXTRA_QUESTS];
 interface QuestMapViewProps {
   progress: UserProgress;
   onSelectLanguage: (langId: LanguageId) => void;
-  onStartQuest: (quest: Quest) => void;
+  onStartQuest: (quest: Quest, stage?: ArenaStage) => void;
   onGoToExams: () => void;
   onGoToProjects: () => void;
   onGoToBugHunt: () => void;
@@ -45,6 +45,24 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
 
   const nextQuest =
     visibleQuests.find((q) => !progress.completedQuests.includes(q.id)) ?? visibleQuests[0] ?? ALL_QUESTS[0];
+
+  const resumeQuest = progress.lastQuestId
+    ? ALL_QUESTS.find((q) => q.id === progress.lastQuestId)
+    : undefined;
+  const resumeLang = resumeQuest
+    ? LANGUAGES.find((l) => l.trackIds.includes(resumeQuest.trackId))
+    : undefined;
+  const resumeStage: ArenaStage = progress.lastQuestStage ?? 'learn';
+  const stageLabel: Record<ArenaStage, string> = {
+    learn: '1. Learn Concepts',
+    code: '2. Code Battle',
+    quiz: '3. Mini Quiz',
+  };
+  const hasResumeDraft = Boolean(
+    resumeQuest &&
+      progress.draftCodes?.[resumeQuest.id] &&
+      progress.draftCodes[resumeQuest.id] !== resumeQuest.challenge.starterCode
+  );
 
   return (
     <div className="space-y-8">
@@ -130,6 +148,38 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Exact Resume / Continue Learning Banner */}
+      {resumeQuest && (
+        <section className="game-card rounded-3xl p-5 border-2 border-emerald-400/50 bg-gradient-to-r from-emerald-500/12 via-cyan-500/10 to-violet-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+              <span>▶ Continue Where You Left Off</span>
+              <span className="px-2 py-0.5 rounded-full bg-slate-900/90 border border-emerald-500/40 text-cyan-300">
+                {stageLabel[resumeStage]}
+              </span>
+              {hasResumeDraft && (
+                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300">
+                  Draft Saved
+                </span>
+              )}
+            </div>
+            <div className="font-display font-bold text-lg sm:text-xl text-white">
+              {resumeLang?.icon} {resumeQuest.title}
+            </div>
+            <div className="text-xs text-slate-300">
+              {resumeLang?.name} • {resumeQuest.level} • Wahin se start hoga jahan tumne back kiya tha!
+            </div>
+          </div>
+          <button
+            onClick={() => onStartQuest(resumeQuest, resumeStage)}
+            className="game-btn game-btn-mint px-5 py-3 rounded-xl text-sm flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+          >
+            <Play className="w-4 h-4 fill-slate-950" />
+            Resume Now
+          </button>
+        </section>
+      )}
 
       {/* 12-Language World Selector Grid */}
       <section className="space-y-4">

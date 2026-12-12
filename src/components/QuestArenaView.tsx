@@ -12,7 +12,7 @@ import {
   Sparkles,
   XCircle,
 } from 'lucide-react';
-import type { Quest } from '../types';
+import type { ArenaStage, Quest } from '../types';
 import { QUESTS, TRACKS } from '../data/curriculum';
 import { EXTRA_QUESTS, EXTRA_TRACKS, LANGUAGES } from '../data/languages';
 import { validateKotlinChallenge, type ValidationResult } from '../lib/codeValidator';
@@ -23,27 +23,33 @@ const ALL_QUESTS = [...QUESTS, ...EXTRA_QUESTS];
 
 interface QuestArenaViewProps {
   quest: Quest;
+  initialStage?: ArenaStage;
+  savedDraft?: string;
   isCompleted: boolean;
   soundEnabled: boolean;
   onBack: () => void;
-  onSelectQuest: (quest: Quest) => void;
+  onSelectQuest: (quest: Quest, stage?: ArenaStage) => void;
+  onStageChange: (questId: string, stage: ArenaStage) => void;
+  onDraftChange: (questId: string, code: string) => void;
   onCompleteQuest: (quest: Quest) => void;
   onRecordMistake: (questTitle: string, errorTitle: string, errorHint: string) => void;
 }
 
-type ArenaStage = 'learn' | 'code' | 'quiz';
-
 export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
   quest,
+  initialStage = 'learn',
+  savedDraft,
   isCompleted,
   soundEnabled,
   onBack,
   onSelectQuest,
+  onStageChange,
+  onDraftChange,
   onCompleteQuest,
   onRecordMistake,
 }) => {
-  const [stage, setStage] = useState<ArenaStage>('learn');
-  const [code, setCode] = useState(quest.challenge.starterCode);
+  const [stage, setStage] = useState<ArenaStage>(initialStage);
+  const [code, setCode] = useState(savedDraft ?? quest.challenge.starterCode);
   const [result, setResult] = useState<ValidationResult | null>(null);
   const [showHints, setShowHints] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
@@ -53,14 +59,20 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
   const [quizSubmitted, setQuizSubmitted] = useState(false);
 
   useEffect(() => {
-    setStage('learn');
-    setCode(quest.challenge.starterCode);
+    setStage(initialStage);
+    setCode(savedDraft ?? quest.challenge.starterCode);
     setResult(null);
     setShowHints(false);
     setShowSolution(false);
     setQuizAnswers({});
     setQuizSubmitted(false);
-  }, [quest.id, quest.challenge.starterCode]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quest.id]);
+
+  const changeStage = (nextStage: ArenaStage) => {
+    setStage(nextStage);
+    onStageChange(quest.id, nextStage);
+  };
 
   const track = ALL_TRACKS.find((t) => t.id === quest.trackId);
   const langMeta = LANGUAGES.find((l) => l.trackIds.includes(quest.trackId)) ?? LANGUAGES[0];
@@ -164,7 +176,7 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
           ].map((s) => (
             <button
               key={s.id}
-              onClick={() => setStage(s.id)}
+              onClick={() => changeStage(s.id)}
               className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm border-2 transition cursor-pointer ${
                 stage === s.id
                   ? 'bg-violet-600 border-violet-400 text-white shadow-lg shadow-violet-600/25'
@@ -207,7 +219,7 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
 
           <div className="flex justify-end">
             <button
-              onClick={() => setStage('code')}
+              onClick={() => changeStage('code')}
               className="game-btn game-btn-mint px-6 py-3 rounded-xl text-sm flex items-center gap-2 cursor-pointer"
             >
               Start Code Battle ⚔️
@@ -244,6 +256,7 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
                 <button
                   onClick={() => {
                     setCode(quest.challenge.starterCode);
+                    onDraftChange(quest.id, quest.challenge.starterCode);
                     setResult(null);
                   }}
                   className="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-400 text-xs font-semibold flex items-center gap-1 cursor-pointer hover:text-white"
@@ -268,7 +281,10 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-cyan-300">Reference Solution:</span>
                     <button
-                      onClick={() => setCode(quest.challenge.solutionCode)}
+                      onClick={() => {
+                        setCode(quest.challenge.solutionCode);
+                        onDraftChange(quest.id, quest.challenge.solutionCode);
+                      }}
                       className="text-[11px] text-emerald-400 hover:underline cursor-pointer"
                     >
                       Paste into Editor
@@ -313,7 +329,7 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
                   <div className="space-y-3">
                     <p className="text-sm text-emerald-100">{quest.challenge.successMessage}</p>
                     <button
-                      onClick={() => setStage('quiz')}
+                      onClick={() => changeStage('quiz')}
                       className="game-btn game-btn-cyan px-4 py-2 rounded-xl text-xs cursor-pointer"
                     >
                       Proceed to Mini Quiz →
@@ -347,7 +363,10 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
 
             <textarea
               value={code}
-              onChange={(e) => setCode(e.target.value)}
+              onChange={(e) => {
+                setCode(e.target.value);
+                onDraftChange(quest.id, e.target.value);
+              }}
               spellCheck={false}
               className="code-editor w-full min-h-[280px] flex-1 bg-[#060911] border border-slate-800 focus:border-violet-500 focus:outline-none rounded-2xl p-4 text-sm text-emerald-200 leading-relaxed resize-y"
               placeholder={`// Yahan apna ${langMeta.shortName} code likho...`}

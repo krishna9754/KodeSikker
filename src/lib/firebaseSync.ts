@@ -24,6 +24,9 @@ export function createDefaultProgress(): UserProgress {
   return {
     playerName: 'Kode Hero',
     selectedLanguage: 'android',
+    lastQuestId: undefined,
+    lastQuestStage: 'learn',
+    draftCodes: {},
     xp: 0,
     hearts: 5,
     maxHearts: 5,

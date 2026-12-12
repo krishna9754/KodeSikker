@@ -331,4 +331,205 @@ fun loadOrders_emitsSuccessState() = runTest {
       },
     ],
   },
+
+  // ==================== GAME DEVELOPMENT PROJECTS ====================
+  {
+    id: 'proj-game-dash',
+    tier: 'Beginner',
+    isGame: true,
+    title: 'Droid Dash 2D Endless Runner Game',
+    subtitle: 'Real playable Android 2D game: Jetpack Compose Canvas + Physics + Collision + High Score',
+    duration: '3-4 Days',
+    xpTotal: 550,
+    stack: ['Kotlin', 'Jetpack Compose Canvas', 'Game Loop', 'Physics', 'Coroutines', 'DataStore / Firebase'],
+    architectureFlow: ['Touch Input', 'GameLoop (withFrameNanos)', 'Physics & Collision', 'Compose Canvas Draw', 'High Score Save'],
+    highlights: [
+      '60 FPS smooth delta-time game loop bina Unity/heavy engine ke',
+      'Gravity jump physics, moving obstacles & hitbox collision detection',
+      'Score multiplier, sound effects & persistent High Score leaderboard',
+    ],
+    upgrades: [
+      'Double-jump power-up & shield item add karo',
+      'Firebase Firestore global top-10 leaderboard jodo',
+      'Parallax neon city background layers animate karo',
+    ],
+    folderStructure: `app/src/main/java/com/kodesikker/droiddash/
+├── engine/
+│   ├── GameState.kt        // playerY, velocity, obstacles, score
+│   ├── GameEngine.kt       // update(dt), jump(), checkCollision()
+│   └── SoundManager.kt     // SoundPool jump & crash SFX
+├── data/
+│   └── ScoreStore.kt       // DataStore / Firebase leaderboard
+└── ui/
+    ├── GameCanvas.kt       // Compose Canvas rendering
+    └── GameScreen.kt       // HUD, Pause, Game Over dialog`,
+    interviewPitch: 'Built a 60 FPS 2D endless runner native Android game using pure Kotlin and Jetpack Compose Canvas driven by a frame-synced withFrameNanos delta-time loop, custom AABB collision detection, and persistent high-score storage.',
+    steps: [
+      {
+        id: 'pg-1',
+        title: 'Design Immutable GameState',
+        description: 'Player position, vertical velocity, obstacles, score aur game status ek clean data class me rakho.',
+        fileName: 'GameState.kt',
+        xp: 120,
+        commonMistake: 'Alag-alag mutable globals rakhne se Restart button dabane par purani game state leak ho jati hai!',
+        code: `data class Obstacle(val x: Float, val width: Float, val height: Float)
+
+data class GameState(
+    val playerY: Float = 0f,
+    val velocityY: Float = 0f,
+    val obstacles: List<Obstacle> = emptyList(),
+    val score: Int = 0,
+    val isGameOver: Boolean = false
+)`,
+      },
+      {
+        id: 'pg-2',
+        title: 'Build 60 FPS Delta-Time Game Loop',
+        description: '`withFrameNanos` har screen refresh par exact `dt` (delta time) deta hai taaki 60Hz aur 120Hz phones par game speed SAME rahe!',
+        fileName: 'GameLoop.kt',
+        xp: 150,
+        commonMistake: '`delay(16)` use karne se high-refresh phones par game lag ya inconsistent speed se chalti hai.',
+        code: `LaunchedEffect(isPlaying) {
+    var lastFrame = withFrameNanos { it }
+    while (isPlaying && !state.isGameOver) {
+        val now = withFrameNanos { it }
+        val dt = ((now - lastFrame) / 1_000_000_000f).coerceAtMost(0.05f)
+        lastFrame = now
+        state = engine.step(state, dt)
+    }
+}`,
+      },
+      {
+        id: 'pg-3',
+        title: 'Gravity Physics & AABB Collision',
+        description: 'Tap-to-jump velocity apply karo aur player rect vs obstacle rect overlap detect karo.',
+        fileName: 'GameEngine.kt',
+        xp: 140,
+        commonMistake: 'Collision hitbox ko visual sprite se 10-15% chhota rakho — warna player ko "unfair hit" feel hota hai!',
+        code: `fun checkHit(playerRect: Rect, obs: Obstacle, groundY: Float): Boolean {
+    val obsRect = Rect(
+        left = obs.x + 6f,
+        top = groundY - obs.height + 6f,
+        right = obs.x + obs.width - 6f,
+        bottom = groundY
+    )
+    return playerRect.overlaps(obsRect)
+}`,
+      },
+      {
+        id: 'pg-4',
+        title: 'Render Neon Runner on Compose Canvas',
+        description: 'Draw ground line, glowing hero cube, obstacles aur tap gesture handler.',
+        fileName: 'GameCanvas.kt',
+        xp: 140,
+        commonMistake: 'Canvas `onDraw` block ke andar heavy object allocations (`Paint`, `Path`) mat banao — frame drops aayenge!',
+        code: `Canvas(
+    modifier = Modifier
+        .fillMaxSize()
+        .pointerInput(Unit) {
+            detectTapGestures { engine.jump() }
+        }
+) {
+    drawRect(Color(0xFF00E5A0), topLeft = Offset(120f, state.playerY), size = Size(64f, 64f))
+    state.obstacles.forEach { obs ->
+        drawRect(Color(0xFFFF4D6A), topLeft = Offset(obs.x, size.height - obs.height), size = Size(obs.width, obs.height))
+    }
+}`,
+      },
+    ],
+  },
+  {
+    id: 'proj-game-arena',
+    tier: 'Company Level',
+    isGame: true,
+    title: 'CodeBattle Live Multiplayer Quiz Game',
+    subtitle: 'Real-time 1v1 Coding Duel Game: Firebase Firestore + Matchmaking + Anti-Cheat Timer',
+    duration: '1-2 Weeks',
+    xpTotal: 800,
+    stack: ['Kotlin / Compose', 'MVVM', 'Clean Arch', 'Firebase Firestore', 'StateFlow', 'Server Timestamp'],
+    architectureFlow: ['Matchmaking Lobby', 'Room Listener (callbackFlow)', 'Server-Synced Timer', 'Score & Streak Engine', 'Global Leaderboard'],
+    highlights: [
+      'Real-time 1v1 room code system (joinRoom("KS-492"))',
+      'Server-side timestamp se anti-cheat countdown validation',
+      'Live opponent score bar, combo streaks & ELO rating calculation',
+    ],
+    upgrades: [
+      'Friend invite deep-link (kodesikker://battle/KS-492) add karo',
+      'Firebase Cloud Function se winner & ELO securely compute karo',
+      'Replay mode add karo jahan galat answers dobara solve kar sakein',
+    ],
+    folderStructure: `app/src/main/java/com/kodesikker/battle/
+├── domain/
+│   ├── model/BattleRoom.kt
+│   └── usecase/CalculateEloUseCase.kt
+├── data/
+│   ├── BattleRepositoryImpl.kt  // Firestore callbackFlow
+│   └── RoomCodeGenerator.kt
+└── presentation/
+    ├── lobby/LobbyScreen.kt
+    └── arena/BattleViewModel.kt`,
+    interviewPitch: 'Engineered a real-time 1v1 multiplayer coding battle game using Kotlin, Jetpack Compose, and Firebase Firestore with callbackFlow room listeners, server-timestamp anti-cheat timers, and an ELO rating system.',
+    steps: [
+      {
+        id: 'pb-1',
+        title: 'Create Multiplayer Room Schema',
+        description: 'Firestore document me players map, current question index, aur server `startedAt` timestamp store karo.',
+        fileName: 'BattleRoom.kt',
+        xp: 180,
+        commonMistake: 'Client device clock (`System.currentTimeMillis()`) par timer trust karoge to user phone time change karke cheat kar sakta hai!',
+        code: `data class BattleRoom(
+    val roomId: String = "",
+    val hostUid: String = "",
+    val guestUid: String? = null,
+    val status: String = "WAITING",
+    val scores: Map<String, Int> = emptyMap(),
+    val questionIds: List<String> = emptyList()
+)`,
+      },
+      {
+        id: 'pb-2',
+        title: 'Real-Time Room Listener with callbackFlow',
+        description: 'Dono players ko instant opponent score update dikhao aur screen leave hone par listener detach karo.',
+        fileName: 'BattleRepositoryImpl.kt',
+        xp: 220,
+        commonMistake: '`awaitClose { reg.remove() }` miss kiya to duplicate listeners aur extra Firestore bill ban jayega!',
+        code: `override fun observeRoom(roomId: String): Flow<BattleRoom> = callbackFlow {
+    val reg = db.collection("battles").document(roomId)
+        .addSnapshotListener { snap, err ->
+            if (err != null) { close(err); return@addSnapshotListener }
+            snap?.toObject(BattleRoom::class.java)?.let { trySend(it) }
+        }
+    awaitClose { reg.remove() }
+}`,
+      },
+      {
+        id: 'pb-3',
+        title: 'Atomic Score Update Transaction',
+        description: 'Jab dono players same millisecond me answer dein, Firestore transaction race condition prevent karta hai!',
+        fileName: 'BattleRepositoryImpl.kt',
+        xp: 200,
+        commonMistake: 'Read → add → overwrite bina transaction ke karne se opponent ka score overwrite ho sakta hai!',
+        code: `db.runTransaction { tx ->
+    val ref = db.collection("battles").document(roomId)
+    val current = tx.get(ref).getLong("scores.\$uid") ?: 0L
+    tx.update(ref, "scores.\$uid", current + points)
+}`,
+      },
+      {
+        id: 'pb-4',
+        title: 'Implement ELO Rating Calculator',
+        description: 'Competitive games (Chess/Codeforces) jaisa fair ELO rating update pure Kotlin Domain layer me likho.',
+        fileName: 'CalculateEloUseCase.kt',
+        xp: 200,
+        commonMistake: 'Hardcoded `+25 / -25` rank boring lagta hai — higher-rated player ko harane par bonus points milne chahiye!',
+        code: `class CalculateEloUseCase {
+    operator fun invoke(myRating: Int, oppRating: Int, won: Boolean, k: Int = 32): Int {
+        val expected = 1.0 / (1.0 + Math.pow(10.0, (oppRating - myRating) / 400.0))
+        val actual = if (won) 1.0 else 0.0
+        return (myRating + k * (actual - expected)).toInt()
+    }
+}`,
+      },
+    ],
+  },
 ];

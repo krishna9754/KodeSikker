@@ -16,14 +16,18 @@ import {
   syncProgressToFirebase,
 } from './lib/firebaseSync';
 import { sfx } from './lib/sound';
-import type { BugChallenge, ExamResult, LanguageId, NavTab, ProjectStep, Quest, UserProgress } from './types';
+import type { ArenaStage, BugChallenge, ExamResult, LanguageId, NavTab, ProjectStep, Quest, UserProgress } from './types';
 
 const ALL_QUESTS = [...QUESTS, ...EXTRA_QUESTS];
 
 export function App() {
   const [progress, setProgress] = useState<UserProgress>(() => loadLocalProgress());
   const [activeTab, setActiveTab] = useState<NavTab>('map');
-  const [activeQuest, setActiveQuest] = useState<Quest>(QUESTS[0]);
+  const [activeQuest, setActiveQuest] = useState<Quest>(() => {
+    const saved = loadLocalProgress();
+    return (saved.lastQuestId && ALL_QUESTS.find((q) => q.id === saved.lastQuestId)) || QUESTS[0];
+  });
+  const [activeStage, setActiveStage] = useState<ArenaStage>(() => loadLocalProgress().lastQuestStage ?? 'learn');
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -44,11 +48,36 @@ export function App() {
     }
   };
 
-  const handleStartQuest = (quest: Quest) => {
+  const handleStartQuest = (quest: Quest, stage: ArenaStage = 'learn') => {
     sfx.click(progress.soundEnabled);
     setActiveQuest(quest);
+    setActiveStage(stage);
+    const meta = LANGUAGES.find((l) => l.trackIds.includes(quest.trackId));
+    setProgress((prev) => ({
+      ...prev,
+      selectedLanguage: meta ? meta.id : prev.selectedLanguage,
+      lastQuestId: quest.id,
+      lastQuestStage: stage,
+    }));
     setActiveTab('arena');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleStageChange = (questId: string, stage: ArenaStage) => {
+    setActiveStage(stage);
+    setProgress((prev) => ({
+      ...prev,
+      lastQuestId: questId,
+      lastQuestStage: stage,
+    }));
+  };
+
+  const handleDraftChange = (questId: string, code: string) => {
+    setProgress((prev) => ({
+      ...prev,
+      lastQuestId: questId,
+      draftCodes: { ...(prev.draftCodes ?? {}), [questId]: code },
+    }));
   };
 
   const handleCompleteQuest = (quest: Quest) => {
@@ -203,10 +232,14 @@ export function App() {
         {activeTab === 'arena' && (
           <QuestArenaView
             quest={activeQuest}
+            initialStage={activeStage}
+            savedDraft={progress.draftCodes?.[activeQuest.id]}
             isCompleted={progress.completedQuests.includes(activeQuest.id)}
             soundEnabled={progress.soundEnabled}
             onBack={() => handleSelectTab('map')}
             onSelectQuest={handleStartQuest}
+            onStageChange={handleStageChange}
+            onDraftChange={handleDraftChange}
             onCompleteQuest={handleCompleteQuest}
             onRecordMistake={handleRecordMistake}
           />

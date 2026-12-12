@@ -9,13 +9,15 @@ interface ProjectsViewProps {
 }
 
 export const ProjectsView: React.FC<ProjectsViewProps> = ({ progress, onToggleStep }) => {
-  const [tierFilter, setTierFilter] = useState<'All' | 'Beginner' | 'Company Level'>('All');
+  const [tierFilter, setTierFilter] = useState<'All' | 'Beginner' | 'Company Level' | 'Game'>('All');
   const [selected, setSelected] = useState<ProjectMission>(PROJECT_MISSIONS[0]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const filtered =
     tierFilter === 'All'
       ? PROJECT_MISSIONS
+      : tierFilter === 'Game'
+      ? PROJECT_MISSIONS.filter((p) => p.isGame)
       : PROJECT_MISSIONS.filter((p) => p.tier === tierFilter);
 
   const handleCopy = (id: string, text: string) => {
@@ -38,13 +40,18 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ progress, onToggleSt
           </p>
         </div>
 
-        <div className="flex gap-2">
-          {(['All', 'Beginner', 'Company Level'] as const).map((tier) => (
+        <div className="flex flex-wrap gap-2">
+          {(['All', 'Beginner', 'Company Level', 'Game'] as const).map((tier) => (
             <button
               key={tier}
               onClick={() => {
                 setTierFilter(tier);
-                const list = tier === 'All' ? PROJECT_MISSIONS : PROJECT_MISSIONS.filter((p) => p.tier === tier);
+                const list =
+                  tier === 'All'
+                    ? PROJECT_MISSIONS
+                    : tier === 'Game'
+                    ? PROJECT_MISSIONS.filter((p) => p.isGame)
+                    : PROJECT_MISSIONS.filter((p) => p.tier === tier);
                 if (list.length > 0 && !list.some((x) => x.id === selected.id)) {
                   setSelected(list[0]);
                 }
@@ -55,7 +62,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ progress, onToggleSt
                   : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:text-white'
               }`}
             >
-              {tier}
+              {tier === 'Game' ? '🎮 Games' : tier}
             </button>
           ))}
         </div>
@@ -77,15 +84,22 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ progress, onToggleSt
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
-                      proj.tier === 'Company Level'
-                        ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
-                        : 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300'
-                    }`}
-                  >
-                    {proj.tier}
-                  </span>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
+                        proj.tier === 'Company Level'
+                          ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                          : 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300'
+                      }`}
+                    >
+                      {proj.tier}
+                    </span>
+                    {proj.isGame && (
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border bg-rose-500/15 border-rose-500/40 text-rose-300">
+                        🎮 Game
+                      </span>
+                    )}
+                  </div>
                   <span className="text-xs font-display font-bold text-amber-300">+{proj.xpTotal} XP</span>
                 </div>
                 <div className="font-display font-bold text-base text-white">{proj.title}</div>
@@ -165,6 +179,32 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ progress, onToggleSt
                 <p className="text-xs text-amber-100/90 mt-1 leading-relaxed">{selected.interviewPitch}</p>
               </div>
             </div>
+
+            {/* Highlights & Bonus Upgrades */}
+            {(selected.highlights || selected.upgrades) && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {selected.highlights && (
+                  <div className="p-4 rounded-2xl bg-emerald-500/8 border border-emerald-500/30 space-y-2">
+                    <div className="text-xs font-bold text-emerald-300">🔥 Key Features You&apos;ll Build</div>
+                    <ul className="list-disc list-inside text-xs text-slate-200 space-y-1">
+                      {selected.highlights.map((h, i) => (
+                        <li key={i}>{h}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {selected.upgrades && (
+                  <div className="p-4 rounded-2xl bg-violet-500/8 border border-violet-500/30 space-y-2">
+                    <div className="text-xs font-bold text-violet-300">🚀 Bonus Level-Up Ideas</div>
+                    <ul className="list-disc list-inside text-xs text-slate-200 space-y-1">
+                      {selected.upgrades.map((u, i) => (
+                        <li key={i}>{u}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Interactive Step Milestones */}

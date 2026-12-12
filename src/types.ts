@@ -155,6 +155,7 @@ export interface ProjectStep {
 export interface ProjectMission {
   id: string;
   tier: 'Beginner' | 'Company Level';
+  isGame?: boolean;
   title: string;
   subtitle: string;
   duration: string;
@@ -163,6 +164,8 @@ export interface ProjectMission {
   architectureFlow: string[];
   folderStructure: string;
   interviewPitch: string;
+  highlights?: string[];
+  upgrades?: string[];
   steps: ProjectStep[];
 }
 
@@ -186,9 +189,14 @@ export interface UserBadge {
   unlocked: boolean;
 }
 
+export type ArenaStage = 'learn' | 'code' | 'quiz';
+
 export interface UserProgress {
   playerName: string;
   selectedLanguage: LanguageId;
+  lastQuestId?: string;
+  lastQuestStage?: ArenaStage;
+  draftCodes?: Record<string, string>;
   xp: number;
   hearts: number;
   maxHearts: number;
