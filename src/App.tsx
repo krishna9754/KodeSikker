@@ -5,9 +5,9 @@ import { QuestArenaView } from './components/QuestArenaView';
 import { ExamsView } from './components/ExamsView';
 import { ProjectsView } from './components/ProjectsView';
 import { BugHuntView } from './components/BugHuntView';
+import { VideoTutorView } from './components/VideoTutorView';
 import { FirebaseModalView } from './components/FirebaseModalView';
-import { QUESTS } from './data/curriculum';
-import { EXTRA_QUESTS, LANGUAGES } from './data/languages';
+import { ALL_LANGUAGES, ALL_QUESTS } from './data/catalog';
 import {
   createDefaultProgress,
   loadLocalProgress,
@@ -16,16 +16,14 @@ import {
   syncProgressToFirebase,
 } from './lib/firebaseSync';
 import { sfx } from './lib/sound';
-import type { ArenaStage, BugChallenge, ExamResult, LanguageId, NavTab, ProjectStep, Quest, UserProgress } from './types';
-
-const ALL_QUESTS = [...QUESTS, ...EXTRA_QUESTS];
+import type { ArenaStage, BugChallenge, ExamResult, LanguageId, NavTab, ProjectStep, Quest, UserProgress, VideoLanguage } from './types';
 
 export function App() {
   const [progress, setProgress] = useState<UserProgress>(() => loadLocalProgress());
   const [activeTab, setActiveTab] = useState<NavTab>('map');
   const [activeQuest, setActiveQuest] = useState<Quest>(() => {
     const saved = loadLocalProgress();
-    return (saved.lastQuestId && ALL_QUESTS.find((q) => q.id === saved.lastQuestId)) || QUESTS[0];
+    return (saved.lastQuestId && ALL_QUESTS.find((q) => q.id === saved.lastQuestId)) || ALL_QUESTS[0];
   });
   const [activeStage, setActiveStage] = useState<ArenaStage>(() => loadLocalProgress().lastQuestStage ?? 'learn');
   const [toast, setToast] = useState<string | null>(null);
@@ -52,7 +50,7 @@ export function App() {
     sfx.click(progress.soundEnabled);
     setActiveQuest(quest);
     setActiveStage(stage);
-    const meta = LANGUAGES.find((l) => l.trackIds.includes(quest.trackId));
+    const meta = ALL_LANGUAGES.find((l) => l.trackIds.includes(quest.trackId));
     setProgress((prev) => ({
       ...prev,
       selectedLanguage: meta ? meta.id : prev.selectedLanguage,
@@ -190,14 +188,18 @@ export function App() {
 
   const handleSelectLanguage = (langId: LanguageId) => {
     sfx.click(progress.soundEnabled);
-    const meta = LANGUAGES.find((l) => l.id === langId) ?? LANGUAGES[0];
+    const meta = ALL_LANGUAGES.find((l) => l.id === langId) ?? ALL_LANGUAGES[0];
     setProgress((prev) => ({ ...prev, selectedLanguage: langId }));
     const firstQuest =
       ALL_QUESTS.find((q) => meta.trackIds.includes(q.trackId) && !progress.completedQuests.includes(q.id)) ??
       ALL_QUESTS.find((q) => meta.trackIds.includes(q.trackId)) ??
-      QUESTS[0];
+      ALL_QUESTS[0];
     setActiveQuest(firstQuest);
     showToast(`${meta.icon} Switched to ${meta.name}!`);
+  };
+
+  const handleChangeVideoLanguage = (videoLanguage: VideoLanguage) => {
+    setProgress((prev) => ({ ...prev, videoLanguage }));
   };
 
   const handleSelectTab = (tab: NavTab) => {
@@ -226,6 +228,7 @@ export function App() {
             onGoToExams={() => handleSelectTab('exams')}
             onGoToProjects={() => handleSelectTab('projects')}
             onGoToBugHunt={() => handleSelectTab('bughunt')}
+            onGoToVideos={() => handleSelectTab('videos')}
           />
         )}
 
@@ -236,12 +239,22 @@ export function App() {
             savedDraft={progress.draftCodes?.[activeQuest.id]}
             isCompleted={progress.completedQuests.includes(activeQuest.id)}
             soundEnabled={progress.soundEnabled}
+            videoLanguage={progress.videoLanguage ?? 'hindi'}
+            onChangeVideoLanguage={handleChangeVideoLanguage}
             onBack={() => handleSelectTab('map')}
             onSelectQuest={handleStartQuest}
             onStageChange={handleStageChange}
             onDraftChange={handleDraftChange}
             onCompleteQuest={handleCompleteQuest}
             onRecordMistake={handleRecordMistake}
+          />
+        )}
+
+        {activeTab === 'videos' && (
+          <VideoTutorView
+            selectedLanguage={progress.selectedLanguage}
+            videoLanguage={progress.videoLanguage ?? 'hindi'}
+            onChangeVideoLanguage={handleChangeVideoLanguage}
           />
         )}
 
@@ -279,7 +292,7 @@ export function App() {
       </main>
 
       <footer className="border-t border-slate-800/70 py-5 px-4 text-center text-xs text-slate-500">
-        Kode Sikker • Gamified Multi-Language Coding Academy (Kotlin, Python, JS, TS, Java, C/C++, Go, Rust, Swift, Flutter & SQL)
+        Kode Sikker • 23 Languages &amp; Frameworks • Multi-Language Video Tutor (Hindi, English, Tamil, Telugu &amp; more)
       </footer>
 
       {/* Floating Game Toast */}

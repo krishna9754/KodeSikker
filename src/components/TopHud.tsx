@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Flame,
   Heart,
@@ -14,10 +14,12 @@ import {
   Cloud,
   ChevronDown,
   Globe2,
+  Search,
+  Tv2,
 } from 'lucide-react';
-import type { LanguageId, NavTab, UserProgress } from '../types';
+import type { LanguageCategory, LanguageId, NavTab, UserProgress } from '../types';
 import { getLevelInfo } from '../lib/firebaseSync';
-import { LANGUAGES } from '../data/languages';
+import { ALL_LANGUAGES, ALL_QUESTS } from '../data/catalog';
 
 interface TopHudProps {
   progress: UserProgress;
@@ -31,11 +33,14 @@ interface TopHudProps {
 const NAV_ITEMS: { id: NavTab; label: string; icon: React.ReactNode }[] = [
   { id: 'map', label: 'Quest Map', icon: <Map className="w-4 h-4" /> },
   { id: 'arena', label: 'Code Arena', icon: <FileCode2 className="w-4 h-4" /> },
+  { id: 'videos', label: 'Videos', icon: <Tv2 className="w-4 h-4" /> },
   { id: 'exams', label: 'Pro Tests', icon: <Award className="w-4 h-4" /> },
   { id: 'projects', label: 'Projects', icon: <Rocket className="w-4 h-4" /> },
   { id: 'bughunt', label: 'Bug Hunt', icon: <Bug className="w-4 h-4" /> },
   { id: 'firebase', label: 'Cloud Data', icon: <Cloud className="w-4 h-4" /> },
 ];
+
+const CATEGORIES: LanguageCategory[] = ['Mobile', 'Frontend', 'Backend', 'CS & Core', 'Data & Cloud'];
 
 export const TopHud: React.FC<TopHudProps> = ({
   progress,
@@ -46,8 +51,21 @@ export const TopHud: React.FC<TopHudProps> = ({
   onRefillHearts,
 }) => {
   const [langOpen, setLangOpen] = useState(false);
+  const [langQuery, setLangQuery] = useState('');
   const lvl = getLevelInfo(progress.xp);
-  const currentLang = LANGUAGES.find((l) => l.id === progress.selectedLanguage) ?? LANGUAGES[0];
+  const currentLang = ALL_LANGUAGES.find((l) => l.id === progress.selectedLanguage) ?? ALL_LANGUAGES[0];
+
+  const filteredLangs = useMemo(() => {
+    const q = langQuery.trim().toLowerCase();
+    if (!q) return ALL_LANGUAGES;
+    return ALL_LANGUAGES.filter(
+      (l) =>
+        l.name.toLowerCase().includes(q) ||
+        l.shortName.toLowerCase().includes(q) ||
+        l.category.toLowerCase().includes(q) ||
+        l.tagline.toLowerCase().includes(q)
+    );
+  }, [langQuery]);
 
   return (
     <header className="sticky top-0 z-40 border-b-2 border-slate-800/90 bg-[#090d16]/90 backdrop-blur-md">
@@ -69,7 +87,7 @@ export const TopHud: React.FC<TopHudProps> = ({
                   KODE <span className="text-emerald-400">SIKKER</span>
                 </span>
                 <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-violet-500/20 text-violet-300 border border-violet-500/40">
-                  12 Langs
+                  {ALL_LANGUAGES.length} Tracks
                 </span>
               </div>
               <div className="text-xs text-slate-400 flex items-center gap-1.5">
@@ -81,61 +99,95 @@ export const TopHud: React.FC<TopHudProps> = ({
             </div>
           </button>
 
-          {/* Player Stats HUD + Language Switcher */}
+          {/* Player Stats HUD + Searchable Language Dropdown */}
           <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-            {/* Global Language Dropdown */}
             <div className="relative">
               <button
-                onClick={() => setLangOpen((o) => !o)}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/95 border-2 border-slate-700 hover:border-cyan-400/70 text-white text-xs sm:text-sm font-display font-bold transition cursor-pointer"
-                title="Switch Programming Language"
+                onClick={() => {
+                  setLangOpen((o) => !o);
+                  setLangQuery('');
+                }}
+                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900/95 border-2 border-cyan-500/50 hover:border-cyan-400 text-white text-xs sm:text-sm font-display font-bold transition cursor-pointer shadow-md shadow-cyan-500/10"
+                title="Switch Language / Framework"
               >
-                <Globe2 className="w-3.5 h-3.5 text-cyan-400 hidden sm:block" />
+                <Globe2 className="w-4 h-4 text-cyan-400 hidden sm:block" />
                 <span>{currentLang.icon}</span>
-                <span className="hidden sm:inline">{currentLang.shortName}</span>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                <span>{currentLang.shortName}</span>
+                <ChevronDown className="w-3.5 h-3.5 text-cyan-300" />
               </button>
 
               {langOpen && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setLangOpen(false)} />
-                  <div className="absolute right-0 mt-2 w-72 max-h-[70vh] overflow-y-auto z-50 rounded-2xl bg-[#0e1526] border-2 border-slate-700 shadow-2xl p-2 space-y-1">
-                    <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      Select Language / Track
+                  <div className="absolute right-0 mt-2 w-80 sm:w-96 max-h-[75vh] flex flex-col z-50 rounded-2xl bg-[#0e1526] border-2 border-slate-700 shadow-2xl overflow-hidden">
+                    <div className="p-2.5 border-b border-slate-800 bg-[#0b1020]">
+                      <div className="relative">
+                        <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          autoFocus
+                          value={langQuery}
+                          onChange={(e) => setLangQuery(e.target.value)}
+                          placeholder="Search Next.js, Express, DSA, Python, Kotlin..."
+                          className="w-full bg-[#060911] border border-slate-700 focus:border-cyan-400 focus:outline-none rounded-xl pl-8 pr-3 py-2 text-xs text-white"
+                        />
+                      </div>
                     </div>
-                    {LANGUAGES.map((lang) => {
-                      const active = lang.id === currentLang.id;
-                      return (
-                        <button
-                          key={lang.id}
-                          onClick={() => {
-                            onSelectLanguage(lang.id);
-                            setLangOpen(false);
-                          }}
-                          className={`w-full text-left px-3 py-2 rounded-xl flex items-center gap-2.5 transition cursor-pointer ${
-                            active
-                              ? 'bg-violet-600/25 border border-violet-400/70 text-white'
-                              : 'hover:bg-slate-800/80 text-slate-200 border border-transparent'
-                          }`}
-                        >
-                          <span className="text-lg shrink-0">{lang.icon}</span>
-                          <div className="min-w-0 flex-1">
-                            <div className="text-xs font-display font-bold truncate">{lang.name}</div>
-                            <div className="text-[10px] text-slate-400 truncate">{lang.badge}</div>
+
+                    <div className="overflow-y-auto p-2 space-y-3">
+                      {CATEGORIES.map((cat) => {
+                        const items = filteredLangs.filter((l) => l.category === cat);
+                        if (items.length === 0) return null;
+                        return (
+                          <div key={cat} className="space-y-1">
+                            <div className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                              {cat}
+                            </div>
+                            {items.map((lang) => {
+                              const active = lang.id === currentLang.id;
+                              const qCount = ALL_QUESTS.filter((q) => lang.trackIds.includes(q.trackId)).length;
+                              const doneCount = ALL_QUESTS.filter(
+                                (q) => lang.trackIds.includes(q.trackId) && progress.completedQuests.includes(q.id)
+                              ).length;
+                              return (
+                                <button
+                                  key={lang.id}
+                                  onClick={() => {
+                                    onSelectLanguage(lang.id);
+                                    setLangOpen(false);
+                                  }}
+                                  className={`w-full text-left px-3 py-2 rounded-xl flex items-center gap-2.5 transition cursor-pointer ${
+                                    active
+                                      ? 'bg-violet-600/25 border border-violet-400/70 text-white'
+                                      : 'hover:bg-slate-800/80 text-slate-200 border border-transparent'
+                                  }`}
+                                >
+                                  <span className="text-lg shrink-0">{lang.icon}</span>
+                                  <div className="min-w-0 flex-1">
+                                    <div className="text-xs font-display font-bold truncate">{lang.name}</div>
+                                    <div className="text-[10px] text-slate-400 truncate">{lang.tagline}</div>
+                                  </div>
+                                  <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                                    {doneCount}/{qCount}
+                                  </span>
+                                </button>
+                              );
+                            })}
                           </div>
-                          {active && (
-                            <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
-                          )}
-                        </button>
-                      );
-                    })}
+                        );
+                      })}
+                      {filteredLangs.length === 0 && (
+                        <div className="text-center py-6 text-xs text-slate-400">
+                          No matching language found for &ldquo;{langQuery}&rdquo;
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </>
               )}
             </div>
 
             {/* XP Bar */}
-            <div className="hidden lg:flex flex-col gap-1 min-w-[155px] bg-slate-900/90 border border-slate-700/70 rounded-xl px-3 py-1.5">
+            <div className="hidden lg:flex flex-col gap-1 min-w-[150px] bg-slate-900/90 border border-slate-700/70 rounded-xl px-3 py-1.5">
               <div className="flex items-center justify-between text-[11px] font-semibold">
                 <span className="flex items-center gap-1 text-amber-300">
                   <Zap className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />

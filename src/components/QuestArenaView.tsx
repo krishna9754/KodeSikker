@@ -10,16 +10,14 @@ import {
   Play,
   RotateCcw,
   Sparkles,
+  Tv2,
   XCircle,
 } from 'lucide-react';
-import type { ArenaStage, Quest } from '../types';
-import { QUESTS, TRACKS } from '../data/curriculum';
-import { EXTRA_QUESTS, EXTRA_TRACKS, LANGUAGES } from '../data/languages';
+import type { ArenaStage, Quest, VideoLanguage } from '../types';
+import { ALL_LANGUAGES, ALL_QUESTS, ALL_TRACKS } from '../data/catalog';
 import { validateKotlinChallenge, type ValidationResult } from '../lib/codeValidator';
 import { sfx } from '../lib/sound';
-
-const ALL_TRACKS = [...TRACKS, ...EXTRA_TRACKS];
-const ALL_QUESTS = [...QUESTS, ...EXTRA_QUESTS];
+import { VideoTutorView } from './VideoTutorView';
 
 interface QuestArenaViewProps {
   quest: Quest;
@@ -27,6 +25,8 @@ interface QuestArenaViewProps {
   savedDraft?: string;
   isCompleted: boolean;
   soundEnabled: boolean;
+  videoLanguage: VideoLanguage;
+  onChangeVideoLanguage: (lang: VideoLanguage) => void;
   onBack: () => void;
   onSelectQuest: (quest: Quest, stage?: ArenaStage) => void;
   onStageChange: (questId: string, stage: ArenaStage) => void;
@@ -41,6 +41,8 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
   savedDraft,
   isCompleted,
   soundEnabled,
+  videoLanguage,
+  onChangeVideoLanguage,
   onBack,
   onSelectQuest,
   onStageChange,
@@ -53,6 +55,7 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
   const [result, setResult] = useState<ValidationResult | null>(null);
   const [showHints, setShowHints] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
+  const [showVideoHelp, setShowVideoHelp] = useState(false);
   const [shake, setShake] = useState(false);
 
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
@@ -75,7 +78,7 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
   };
 
   const track = ALL_TRACKS.find((t) => t.id === quest.trackId);
-  const langMeta = LANGUAGES.find((l) => l.trackIds.includes(quest.trackId)) ?? LANGUAGES[0];
+  const langMeta = ALL_LANGUAGES.find((l) => l.trackIds.includes(quest.trackId)) ?? ALL_LANGUAGES[0];
   const currentIdx = ALL_QUESTS.findIndex((q) => q.id === quest.id);
   const nextQuest = ALL_QUESTS.slice(currentIdx + 1).find((q) => langMeta.trackIds.includes(q.trackId));
 
@@ -125,7 +128,14 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
           Back to Map
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => setShowVideoHelp((v) => !v)}
+            className="px-3 py-1.5 rounded-full text-xs font-display font-bold bg-rose-500/20 border border-rose-400/60 text-rose-200 hover:bg-rose-500/30 flex items-center gap-1.5 cursor-pointer transition"
+          >
+            <Tv2 className="w-3.5 h-3.5" />
+            {showVideoHelp ? 'Hide Video Help' : 'Stuck? Watch Video'}
+          </button>
           <span
             className="px-3 py-1 rounded-full text-xs font-bold border"
             style={{
@@ -146,6 +156,18 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
           )}
         </div>
       </div>
+
+      {/* Inline Video Help Drawer */}
+      {showVideoHelp && (
+        <VideoTutorView
+          selectedLanguage={langMeta.id}
+          initialTopic={`${langMeta.shortName} ${quest.title}`}
+          videoLanguage={videoLanguage}
+          onChangeVideoLanguage={onChangeVideoLanguage}
+          onClose={() => setShowVideoHelp(false)}
+          compact
+        />
+      )}
 
       {/* Quest Title Banner */}
       <div className="game-card rounded-3xl p-5 sm:p-6">

@@ -1,12 +1,8 @@
 import React from 'react';
-import { CheckCircle2, Globe2, Lock, Play, Sparkles, Swords, Trophy, AlertTriangle } from 'lucide-react';
-import { QUESTS, TRACKS } from '../data/curriculum';
-import { EXTRA_QUESTS, EXTRA_TRACKS, LANGUAGES } from '../data/languages';
+import { CheckCircle2, Lock, Play, Sparkles, Swords, Trophy, AlertTriangle, Tv2 } from 'lucide-react';
+import { ALL_LANGUAGES, ALL_QUESTS, ALL_TRACKS } from '../data/catalog';
 import { computeBadges, getLevelInfo } from '../lib/firebaseSync';
 import type { ArenaStage, LanguageId, Quest, UserProgress } from '../types';
-
-const ALL_TRACKS = [...TRACKS, ...EXTRA_TRACKS];
-const ALL_QUESTS = [...QUESTS, ...EXTRA_QUESTS];
 
 interface QuestMapViewProps {
   progress: UserProgress;
@@ -15,6 +11,7 @@ interface QuestMapViewProps {
   onGoToExams: () => void;
   onGoToProjects: () => void;
   onGoToBugHunt: () => void;
+  onGoToVideos: () => void;
 }
 
 const LEVEL_STYLES: Record<string, string> = {
@@ -31,8 +28,9 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
   onGoToExams,
   onGoToProjects,
   onGoToBugHunt,
+  onGoToVideos,
 }) => {
-  const currentLang = LANGUAGES.find((l) => l.id === progress.selectedLanguage) ?? LANGUAGES[0];
+  const currentLang = ALL_LANGUAGES.find((l) => l.id === progress.selectedLanguage) ?? ALL_LANGUAGES[0];
   const visibleTracks = ALL_TRACKS.filter((t) => currentLang.trackIds.includes(t.id));
   const visibleQuests = ALL_QUESTS.filter((q) => currentLang.trackIds.includes(q.trackId));
 
@@ -50,7 +48,7 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
     ? ALL_QUESTS.find((q) => q.id === progress.lastQuestId)
     : undefined;
   const resumeLang = resumeQuest
-    ? LANGUAGES.find((l) => l.trackIds.includes(resumeQuest.trackId))
+    ? ALL_LANGUAGES.find((l) => l.trackIds.includes(resumeQuest.trackId))
     : undefined;
   const resumeStage: ArenaStage = progress.lastQuestStage ?? 'learn';
   const stageLabel: Record<ArenaStage, string> = {
@@ -96,11 +94,18 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
                 Play {currentLang.shortName}: {nextQuest.title}
               </button>
               <button
+                onClick={onGoToVideos}
+                className="game-btn game-btn-cyan px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 cursor-pointer"
+              >
+                <Tv2 className="w-4 h-4" />
+                Video Tutor
+              </button>
+              <button
                 onClick={onGoToBugHunt}
                 className="game-btn game-btn-amber px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 cursor-pointer"
               >
                 <Swords className="w-4 h-4" />
-                Bug Hunt Arena
+                Bug Hunt
               </button>
               <button
                 onClick={onGoToProjects}
@@ -181,46 +186,40 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
         </section>
       )}
 
-      {/* 12-Language World Selector Grid */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-2xl font-display font-bold text-white flex items-center gap-2">
-            <Globe2 className="w-6 h-6 text-cyan-400" />
-            Choose Your Language World ({LANGUAGES.length})
-          </h2>
-          <span className="text-xs text-slate-400">
-            Active: <strong className="text-emerald-300">{currentLang.icon} {currentLang.name}</strong>
-          </span>
+      {/* Clean Compact Language Dropdown Bar (replaces bulky grid) */}
+      <section className="game-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div
+            className="w-10 h-10 rounded-xl flex items-center justify-center text-xl border shrink-0"
+            style={{ backgroundColor: `${currentLang.hex}20`, borderColor: `${currentLang.hex}55` }}
+          >
+            {currentLang.icon}
+          </div>
+          <div className="min-w-0">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+              Selected Learning World ({ALL_LANGUAGES.length} Available)
+            </div>
+            <div className="font-display font-bold text-base text-white truncate">
+              {currentLang.name} <span className="text-slate-400 font-normal text-xs">— {currentLang.tagline}</span>
+            </div>
+          </div>
         </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-          {LANGUAGES.map((lang) => {
-            const active = lang.id === currentLang.id;
-            const langQuests = ALL_QUESTS.filter((q) => lang.trackIds.includes(q.trackId));
-            const langDone = langQuests.filter((q) => progress.completedQuests.includes(q.id)).length;
-            return (
-              <button
-                key={lang.id}
-                onClick={() => onSelectLanguage(lang.id)}
-                className={`text-left p-3.5 rounded-2xl border-2 transition cursor-pointer relative overflow-hidden ${
-                  active
-                    ? 'bg-slate-900/95 shadow-lg scale-[1.02]'
-                    : 'bg-slate-900/60 border-slate-800 hover:border-slate-600'
-                }`}
-                style={active ? { borderColor: lang.hex, boxShadow: `0 0 22px ${lang.hex}35` } : undefined}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-2xl">{lang.icon}</span>
-                  <span className="text-[10px] font-mono text-slate-400">
-                    {langDone}/{langQuests.length}
-                  </span>
-                </div>
-                <div className="font-display font-bold text-sm text-white mt-2 truncate">{lang.shortName}</div>
-                <div className="text-[10px] text-slate-400 truncate">{lang.badge}</div>
-              </button>
-            );
-          })}
-        </div>
+        <select
+          value={currentLang.id}
+          onChange={(e) => onSelectLanguage(e.target.value as LanguageId)}
+          aria-label="Select programming language or framework"
+          className="bg-[#060911] border-2 border-cyan-500/50 focus:border-cyan-400 focus:outline-none rounded-xl px-4 py-2.5 text-sm font-display font-bold text-white cursor-pointer min-w-[230px]"
+        >
+          {(['Mobile', 'Frontend', 'Backend', 'CS & Core', 'Data & Cloud'] as const).map((cat) => (
+            <optgroup key={cat} label={cat}>
+              {ALL_LANGUAGES.filter((l) => l.category === cat).map((lang) => (
+                <option key={lang.id} value={lang.id}>
+                  {lang.icon} {lang.name} ({lang.badge})
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
       </section>
 
       {/* Active Language Tracks */}

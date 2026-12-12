@@ -1,38 +1,65 @@
 export type LanguageId =
   | 'android'
+  | 'nextjs'
+  | 'react'
+  | 'express'
+  | 'nodejs'
+  | 'dsa'
   | 'python'
   | 'javascript'
   | 'typescript'
   | 'java'
+  | 'springboot'
+  | 'htmlcss'
   | 'c'
   | 'cpp'
+  | 'csharp'
   | 'go'
   | 'rust'
   | 'swift'
   | 'dart'
-  | 'sql';
+  | 'sql'
+  | 'mongodb'
+  | 'docker'
+  | 'sysdesign';
 
 export type TrackId =
   | 'kotlin'
   | 'compose'
   | 'retrofit'
   | 'architecture'
+  | 'nextjs-core'
+  | 'react-core'
+  | 'express-core'
+  | 'nodejs-core'
+  | 'dsa-core'
   | 'python-core'
   | 'js-core'
   | 'ts-core'
   | 'java-core'
+  | 'springboot-core'
+  | 'htmlcss-core'
   | 'c-core'
   | 'cpp-core'
+  | 'csharp-core'
   | 'go-core'
   | 'rust-core'
   | 'swift-core'
   | 'dart-core'
-  | 'sql-core';
+  | 'sql-core'
+  | 'mongodb-core'
+  | 'docker-core'
+  | 'sysdesign-core';
+
+export type VideoLanguage = 'english' | 'hindi' | 'tamil' | 'telugu' | 'kannada' | 'bengali' | 'malayalam';
+
+export type LanguageCategory = 'Mobile' | 'Frontend' | 'Backend' | 'CS & Core' | 'Data & Cloud';
 
 export interface LanguageOption {
   id: LanguageId;
   name: string;
   shortName: string;
+  category: LanguageCategory;
   tagline: string;
   icon: string;
   hex: string;
@@ -43,7 +70,7 @@ export interface LanguageOption {
 
 export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced' | 'Boss';
 
-export type NavTab = 'map' | 'arena' | 'exams' | 'projects' | 'bughunt' | 'firebase';
+export type NavTab = 'map' | 'arena' | 'videos' | 'exams' | 'projects' | 'bughunt' | 'firebase';
 
 export interface Track {
   id: TrackId;
@@ -194,6 +221,7 @@ export type ArenaStage = 'learn' | 'code' | 'quiz';
 export interface UserProgress {
   playerName: string;
   selectedLanguage: LanguageId;
+  videoLanguage?: VideoLanguage;
   lastQuestId?: string;
   lastQuestStage?: ArenaStage;
   draftCodes?: Record<string, string>;
