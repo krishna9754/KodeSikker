@@ -14,8 +14,12 @@ import {
 } from 'lucide-react';
 import type { Quest } from '../types';
 import { QUESTS, TRACKS } from '../data/curriculum';
+import { EXTRA_QUESTS, EXTRA_TRACKS, LANGUAGES } from '../data/languages';
 import { validateKotlinChallenge, type ValidationResult } from '../lib/codeValidator';
 import { sfx } from '../lib/sound';
+
+const ALL_TRACKS = [...TRACKS, ...EXTRA_TRACKS];
+const ALL_QUESTS = [...QUESTS, ...EXTRA_QUESTS];
 
 interface QuestArenaViewProps {
   quest: Quest;
@@ -58,9 +62,10 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
     setQuizSubmitted(false);
   }, [quest.id, quest.challenge.starterCode]);
 
-  const track = TRACKS.find((t) => t.id === quest.trackId);
-  const currentIdx = QUESTS.findIndex((q) => q.id === quest.id);
-  const nextQuest = QUESTS[currentIdx + 1];
+  const track = ALL_TRACKS.find((t) => t.id === quest.trackId);
+  const langMeta = LANGUAGES.find((l) => l.trackIds.includes(quest.trackId)) ?? LANGUAGES[0];
+  const currentIdx = ALL_QUESTS.findIndex((q) => q.id === quest.id);
+  const nextQuest = ALL_QUESTS.slice(currentIdx + 1).find((q) => langMeta.trackIds.includes(q.trackId));
 
   const handleRunCode = () => {
     const res = validateKotlinChallenge(code, quest.challenge);
@@ -335,9 +340,9 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
                 <span className="w-3 h-3 rounded-full bg-rose-500" />
                 <span className="w-3 h-3 rounded-full bg-amber-400" />
                 <span className="w-3 h-3 rounded-full bg-emerald-400" />
-                <span className="ml-2 text-xs font-mono text-slate-400">Solution.kt</span>
+                <span className="ml-2 text-xs font-mono text-slate-400">Solution.{langMeta.fileExt}</span>
               </div>
-              <span className="text-[11px] font-mono text-violet-300">Kotlin Smart Validator</span>
+              <span className="text-[11px] font-mono text-violet-300">{langMeta.shortName} Smart Validator</span>
             </div>
 
             <textarea
@@ -345,7 +350,7 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
               onChange={(e) => setCode(e.target.value)}
               spellCheck={false}
               className="code-editor w-full min-h-[280px] flex-1 bg-[#060911] border border-slate-800 focus:border-violet-500 focus:outline-none rounded-2xl p-4 text-sm text-emerald-200 leading-relaxed resize-y"
-              placeholder="// Yahan apna Kotlin code likho..."
+              placeholder={`// Yahan apna ${langMeta.shortName} code likho...`}
             />
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">

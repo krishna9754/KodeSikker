@@ -3,8 +3,9 @@ import { getAuth, signInAnonymously } from 'firebase/auth';
 import { doc, getDoc, getFirestore, setDoc } from 'firebase/firestore';
 import type { UserBadge, UserProgress } from '../types';
 
-const STORAGE_KEY = 'droidquest_progress_v1';
-const FB_CONFIG_KEY = 'droidquest_firebase_config_v1';
+const STORAGE_KEY = 'kodesikker_progress_v1';
+const LEGACY_STORAGE_KEY = 'droidquest_progress_v1';
+const FB_CONFIG_KEY = 'kodesikker_firebase_config_v1';
 
 export interface FirebaseConfigInput {
   apiKey: string;
@@ -21,7 +22,8 @@ export function getTodayISO(): string {
 
 export function createDefaultProgress(): UserProgress {
   return {
-    playerName: 'Android Hero',
+    playerName: 'Kode Hero',
+    selectedLanguage: 'android',
     xp: 0,
     hearts: 5,
     maxHearts: 5,
@@ -40,7 +42,7 @@ export function createDefaultProgress(): UserProgress {
 
 export function loadLocalProgress(): UserProgress {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return createDefaultProgress();
     const parsed = JSON.parse(raw) as Partial<UserProgress>;
     const base = createDefaultProgress();
@@ -94,9 +96,9 @@ export function saveFirebaseConfig(config: FirebaseConfigInput | null): void {
 }
 
 function getOrInitFirebaseApp(config: FirebaseConfigInput): FirebaseApp {
-  const existing = getApps().find((a) => a.name === 'droidquest-cloud');
+  const existing = getApps().find((a) => a.name === 'kodesikker-cloud');
   if (existing) return existing;
-  return initializeApp(config, 'droidquest-cloud');
+  return initializeApp(config, 'kodesikker-cloud');
 }
 
 export async function syncProgressToFirebase(
@@ -109,7 +111,7 @@ export async function syncProgressToFirebase(
     const cred = auth.currentUser ? { user: auth.currentUser } : await signInAnonymously(auth);
     const db = getFirestore(app);
     await setDoc(
-      doc(db, 'droidquest_users', cred.user.uid),
+      doc(db, 'kodesikker_users', cred.user.uid),
       {
         ...progress,
         firebaseEnabled: true,
@@ -136,7 +138,7 @@ export async function pullProgressFromFirebase(
     const auth = getAuth(app);
     const cred = auth.currentUser ? { user: auth.currentUser } : await signInAnonymously(auth);
     const db = getFirestore(app);
-    const snap = await getDoc(doc(db, 'droidquest_users', cred.user.uid));
+    const snap = await getDoc(doc(db, 'kodesikker_users', cred.user.uid));
     if (!snap.exists()) {
       return { ok: false, message: 'Firebase par abhi koi saved progress nahi mila. Pehle Push/Sync karein.' };
     }
@@ -160,14 +162,14 @@ export function getLevelInfo(xp: number): {
   percent: number;
 } {
   const levels = [
-    { level: 1, min: 0, title: 'Kotlin Rookie' },
+    { level: 1, min: 0, title: 'Code Rookie' },
     { level: 2, min: 250, title: 'Syntax Scout' },
-    { level: 3, min: 600, title: 'Compose Crafter' },
-    { level: 4, min: 1100, title: 'Network Ninja' },
-    { level: 5, min: 1750, title: 'MVVM Tactician' },
-    { level: 6, min: 2550, title: 'Firebase Builder' },
-    { level: 7, min: 3500, title: 'Clean Arch Knight' },
-    { level: 8, min: 4600, title: 'Android Staff Dev' },
+    { level: 3, min: 600, title: 'Logic Crafter' },
+    { level: 4, min: 1100, title: 'API Ninja' },
+    { level: 5, min: 1750, title: 'Arch Tactician' },
+    { level: 6, min: 2550, title: 'Cloud Builder' },
+    { level: 7, min: 3500, title: 'Polyglot Knight' },
+    { level: 8, min: 4600, title: 'Staff Engineer' },
   ];
 
   let current = levels[0];

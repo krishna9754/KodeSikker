@@ -1,11 +1,16 @@
 import React from 'react';
-import { CheckCircle2, Lock, Play, Sparkles, Swords, Trophy, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, Globe2, Lock, Play, Sparkles, Swords, Trophy, AlertTriangle } from 'lucide-react';
 import { QUESTS, TRACKS } from '../data/curriculum';
+import { EXTRA_QUESTS, EXTRA_TRACKS, LANGUAGES } from '../data/languages';
 import { computeBadges, getLevelInfo } from '../lib/firebaseSync';
-import type { Quest, UserProgress } from '../types';
+import type { LanguageId, Quest, UserProgress } from '../types';
+
+const ALL_TRACKS = [...TRACKS, ...EXTRA_TRACKS];
+const ALL_QUESTS = [...QUESTS, ...EXTRA_QUESTS];
 
 interface QuestMapViewProps {
   progress: UserProgress;
+  onSelectLanguage: (langId: LanguageId) => void;
   onStartQuest: (quest: Quest) => void;
   onGoToExams: () => void;
   onGoToProjects: () => void;
@@ -21,19 +26,25 @@ const LEVEL_STYLES: Record<string, string> = {
 
 export const QuestMapView: React.FC<QuestMapViewProps> = ({
   progress,
+  onSelectLanguage,
   onStartQuest,
   onGoToExams,
   onGoToProjects,
   onGoToBugHunt,
 }) => {
-  const totalQuests = QUESTS.length;
+  const currentLang = LANGUAGES.find((l) => l.id === progress.selectedLanguage) ?? LANGUAGES[0];
+  const visibleTracks = ALL_TRACKS.filter((t) => currentLang.trackIds.includes(t.id));
+  const visibleQuests = ALL_QUESTS.filter((q) => currentLang.trackIds.includes(q.trackId));
+
+  const totalQuests = ALL_QUESTS.length;
   const doneCount = progress.completedQuests.length;
   const overallPct = Math.round((doneCount / totalQuests) * 100);
   const lvl = getLevelInfo(progress.xp);
   const badges = computeBadges(progress);
   const unlockedBadges = badges.filter((b) => b.unlocked).length;
 
-  const nextQuest = QUESTS.find((q) => !progress.completedQuests.includes(q.id)) ?? QUESTS[0];
+  const nextQuest =
+    visibleQuests.find((q) => !progress.completedQuests.includes(q.id)) ?? visibleQuests[0] ?? ALL_QUESTS[0];
 
   return (
     <div className="space-y-8">
@@ -46,13 +57,17 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-500/40 text-violet-300 text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
-              Welcome back, {progress.playerName}! Level {lvl.level} • {lvl.title}
+              Kode Sikker • {progress.playerName} • LVL {lvl.level} {lvl.title}
             </div>
             <h1 className="text-3xl sm:text-4xl font-display font-bold leading-tight text-white">
-              Android Dev ko <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-cyan-300 to-emerald-400">Game Ki Tarah</span> Jeeto!
+              Har Coding Language ko{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-cyan-300 to-emerald-400">
+                Game Ki Tarah
+              </span>{' '}
+              Seekho!
             </h1>
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              Kotlin, Jetpack Compose, Retrofit aur MVC / MVP / MVVM ko beginner se company-level tak seekho — live mistake detector, timed certification exams, bug hunter mini-game aur real Firebase native projects ke saath!
+              Kotlin, Jetpack Compose, Python, JavaScript, TypeScript, Java, C, C++, Go, Rust, Swift, Flutter & SQL — apni pasand ki language chuno, coding arena me galtiyon par live Hinglish hints paao, pro exams do aur XP kamao!
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <button
@@ -60,7 +75,7 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
                 className="game-btn game-btn-primary px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-white" />
-                Continue: {nextQuest.title}
+                Play {currentLang.shortName}: {nextQuest.title}
               </button>
               <button
                 onClick={onGoToBugHunt}
@@ -73,7 +88,7 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
                 onClick={onGoToProjects}
                 className="game-btn game-btn-ghost px-4 py-2.5 rounded-xl text-sm cursor-pointer"
               >
-                Company Projects
+                App Projects
               </button>
             </div>
           </div>
@@ -81,12 +96,12 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
           {/* Mini Stat Cards */}
           <div className="grid grid-cols-2 gap-3 shrink-0 lg:w-72">
             <div className="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-4">
-              <div className="text-xs text-slate-400">Quests Cleared</div>
+              <div className="text-xs text-slate-400">All Quests Done</div>
               <div className="text-2xl font-display font-bold text-emerald-400 mt-0.5">
                 {doneCount}/{totalQuests}
               </div>
               <div className="h-1.5 bg-slate-800 rounded-full mt-2 overflow-hidden">
-                <div className="h-full bg-emerald-400 rounded-full" style={{ width: `${overallPct}%` }} />
+                <div className="h-full bg-emerald-400 rounded-full" style={{ width: `${Math.max(3, overallPct)}%` }} />
               </div>
             </div>
             <div className="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-4">
@@ -116,18 +131,60 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
         </div>
       </section>
 
-      {/* World Map Tracks */}
-      <section className="space-y-5">
-        <div className="flex items-center justify-between">
+      {/* 12-Language World Selector Grid */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-2xl font-display font-bold text-white flex items-center gap-2">
-            🗺️ Campaign World Map
+            <Globe2 className="w-6 h-6 text-cyan-400" />
+            Choose Your Language World ({LANGUAGES.length})
+          </h2>
+          <span className="text-xs text-slate-400">
+            Active: <strong className="text-emerald-300">{currentLang.icon} {currentLang.name}</strong>
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+          {LANGUAGES.map((lang) => {
+            const active = lang.id === currentLang.id;
+            const langQuests = ALL_QUESTS.filter((q) => lang.trackIds.includes(q.trackId));
+            const langDone = langQuests.filter((q) => progress.completedQuests.includes(q.id)).length;
+            return (
+              <button
+                key={lang.id}
+                onClick={() => onSelectLanguage(lang.id)}
+                className={`text-left p-3.5 rounded-2xl border-2 transition cursor-pointer relative overflow-hidden ${
+                  active
+                    ? 'bg-slate-900/95 shadow-lg scale-[1.02]'
+                    : 'bg-slate-900/60 border-slate-800 hover:border-slate-600'
+                }`}
+                style={active ? { borderColor: lang.hex, boxShadow: `0 0 22px ${lang.hex}35` } : undefined}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-2xl">{lang.icon}</span>
+                  <span className="text-[10px] font-mono text-slate-400">
+                    {langDone}/{langQuests.length}
+                  </span>
+                </div>
+                <div className="font-display font-bold text-sm text-white mt-2 truncate">{lang.shortName}</div>
+                <div className="text-[10px] text-slate-400 truncate">{lang.badge}</div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Active Language Tracks */}
+      <section className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-2xl font-display font-bold text-white flex items-center gap-2">
+            {currentLang.icon} {currentLang.name} Quest Map
           </h2>
           <span className="text-xs text-slate-400 font-mono">Beginner → Intermediate → Advanced → Boss</span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {TRACKS.map((track) => {
-            const trackQuests = QUESTS.filter((q) => q.trackId === track.id).sort((a, b) => a.order - b.order);
+        <div className={`grid grid-cols-1 ${visibleTracks.length > 1 ? 'lg:grid-cols-2' : ''} gap-5`}>
+          {visibleTracks.map((track) => {
+            const trackQuests = ALL_QUESTS.filter((q) => q.trackId === track.id).sort((a, b) => a.order - b.order);
             const trackDone = trackQuests.filter((q) => progress.completedQuests.includes(q.id)).length;
             const trackPct = Math.round((trackDone / trackQuests.length) * 100);
 
@@ -165,7 +222,7 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
                 </div>
 
                 {/* Quest Nodes */}
-                <div className="space-y-2.5">
+                <div className={`grid grid-cols-1 ${visibleTracks.length === 1 ? 'md:grid-cols-2' : ''} gap-2.5`}>
                   {trackQuests.map((quest, idx) => {
                     const completed = progress.completedQuests.includes(quest.id);
                     const isBoss = quest.level === 'Boss';

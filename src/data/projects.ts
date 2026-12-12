@@ -11,7 +11,7 @@ export const PROJECT_MISSIONS: ProjectMission[] = [
     xpTotal: 400,
     stack: ['Kotlin', 'Jetpack Compose', 'MVVM', 'Firebase Auth', 'Cloud Firestore'],
     architectureFlow: ['Compose Screen', 'NotesViewModel (StateFlow)', 'NotesRepository', 'Firebase Firestore'],
-    folderStructure: `app/src/main/java/com/droidquest/notes/
+    folderStructure: `app/src/main/java/com/kodesikker/notes/
 ├── data/
 │   ├── model/Note.kt
 │   └── NotesRepository.kt
@@ -95,7 +95,7 @@ fun NotesScreen(viewModel: NotesViewModel) {
     xpTotal: 380,
     stack: ['Kotlin', 'Retrofit', 'Gson', 'MVVM', 'Jetpack Compose'],
     architectureFlow: ['WeatherScreen', 'WeatherViewModel', 'WeatherRepository', 'Retrofit API'],
-    folderStructure: `app/src/main/java/com/droidquest/weather/
+    folderStructure: `app/src/main/java/com/kodesikker/weather/
 ├── data/
 │   ├── remote/WeatherApi.kt
 │   └── remote/WeatherDto.kt

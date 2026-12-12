@@ -59,7 +59,7 @@ export const QUESTS: Quest[] = [
       {
         heading: 'val (Immutable) vs var (Mutable)',
         explanation: 'Hamesha default me `val` use karo jab value change na karni ho — code safe aur bug-free rehta hai. `var` tabhi lo jab reassign karna zaroori ho.',
-        code: `val appName: String = "DroidQuest" // read-only
+        code: `val appName: String = "KodeSikker" // read-only
 var score: Int = 0                 // mutable
 score += 50`,
         proTip: 'Company interviews me hamesha bolna: "Prefer val over var for thread safety and predictability."',
@@ -781,10 +781,10 @@ fun ProfileScreen(userId: String, viewModel: ProfileViewModel) {
       title: 'Mission: Fix the baseUrl Crash!',
       prompt: 'Is Retrofit builder ko fix karo: `baseUrl` ke end me `/` lagao aur `GsonConverterFactory.create()` add karo.',
       starterCode: `val retrofit = Retrofit.Builder()
-    .baseUrl("https://api.droidquest.dev/v1")
+    .baseUrl("https://api.kodesikker.dev/v1")
     .build()`,
       solutionCode: `val retrofit = Retrofit.Builder()
-    .baseUrl("https://api.droidquest.dev/v1/")
+    .baseUrl("https://api.kodesikker.dev/v1/")
     .addConverterFactory(GsonConverterFactory.create())
     .build()`,
       hints: [

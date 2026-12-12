@@ -7,6 +7,7 @@ import { ProjectsView } from './components/ProjectsView';
 import { BugHuntView } from './components/BugHuntView';
 import { FirebaseModalView } from './components/FirebaseModalView';
 import { QUESTS } from './data/curriculum';
+import { EXTRA_QUESTS, LANGUAGES } from './data/languages';
 import {
   createDefaultProgress,
   loadLocalProgress,
@@ -15,7 +16,9 @@ import {
   syncProgressToFirebase,
 } from './lib/firebaseSync';
 import { sfx } from './lib/sound';
-import type { BugChallenge, ExamResult, NavTab, ProjectStep, Quest, UserProgress } from './types';
+import type { BugChallenge, ExamResult, LanguageId, NavTab, ProjectStep, Quest, UserProgress } from './types';
+
+const ALL_QUESTS = [...QUESTS, ...EXTRA_QUESTS];
 
 export function App() {
   const [progress, setProgress] = useState<UserProgress>(() => loadLocalProgress());
@@ -156,6 +159,18 @@ export function App() {
     });
   };
 
+  const handleSelectLanguage = (langId: LanguageId) => {
+    sfx.click(progress.soundEnabled);
+    const meta = LANGUAGES.find((l) => l.id === langId) ?? LANGUAGES[0];
+    setProgress((prev) => ({ ...prev, selectedLanguage: langId }));
+    const firstQuest =
+      ALL_QUESTS.find((q) => meta.trackIds.includes(q.trackId) && !progress.completedQuests.includes(q.id)) ??
+      ALL_QUESTS.find((q) => meta.trackIds.includes(q.trackId)) ??
+      QUESTS[0];
+    setActiveQuest(firstQuest);
+    showToast(`${meta.icon} Switched to ${meta.name}!`);
+  };
+
   const handleSelectTab = (tab: NavTab) => {
     sfx.click(progress.soundEnabled);
     setActiveTab(tab);
@@ -168,6 +183,7 @@ export function App() {
         progress={progress}
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
+        onSelectLanguage={handleSelectLanguage}
         onToggleSound={handleToggleSound}
         onRefillHearts={handleRefillHearts}
       />
@@ -176,6 +192,7 @@ export function App() {
         {activeTab === 'map' && (
           <QuestMapView
             progress={progress}
+            onSelectLanguage={handleSelectLanguage}
             onStartQuest={handleStartQuest}
             onGoToExams={() => handleSelectTab('exams')}
             onGoToProjects={() => handleSelectTab('projects')}
@@ -229,7 +246,7 @@ export function App() {
       </main>
 
       <footer className="border-t border-slate-800/70 py-5 px-4 text-center text-xs text-slate-500">
-        DroidQuest Arena • Gamified Kotlin, Jetpack Compose, Retrofit, MVC/MVP/MVVM & Firebase Academy
+        Kode Sikker • Gamified Multi-Language Coding Academy (Kotlin, Python, JS, TS, Java, C/C++, Go, Rust, Swift, Flutter & SQL)
       </footer>
 
       {/* Floating Game Toast */}

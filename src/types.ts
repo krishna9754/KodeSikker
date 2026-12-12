@@ -1,4 +1,45 @@
-export type TrackId = 'kotlin' | 'compose' | 'retrofit' | 'architecture';
+export type LanguageId =
+  | 'android'
+  | 'python'
+  | 'javascript'
+  | 'typescript'
+  | 'java'
+  | 'c'
+  | 'cpp'
+  | 'go'
+  | 'rust'
+  | 'swift'
+  | 'dart'
+  | 'sql';
+
+export type TrackId =
+  | 'kotlin'
+  | 'compose'
+  | 'retrofit'
+  | 'architecture'
+  | 'python-core'
+  | 'js-core'
+  | 'ts-core'
+  | 'java-core'
+  | 'c-core'
+  | 'cpp-core'
+  | 'go-core'
+  | 'rust-core'
+  | 'swift-core'
+  | 'dart-core'
+  | 'sql-core';
+
+export interface LanguageOption {
+  id: LanguageId;
+  name: string;
+  shortName: string;
+  tagline: string;
+  icon: string;
+  hex: string;
+  badge: string;
+  fileExt: string;
+  trackIds: TrackId[];
+}
 
 export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced' | 'Boss';
 
@@ -147,6 +188,7 @@ export interface UserBadge {
 
 export interface UserProgress {
   playerName: string;
+  selectedLanguage: LanguageId;
   xp: number;
   hearts: number;
   maxHearts: number;
