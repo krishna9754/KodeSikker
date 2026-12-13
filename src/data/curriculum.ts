@@ -9,7 +9,7 @@ export const TRACKS: Track[] = [
     hex: '#7f52ff',
     icon: '⚔️',
     bossName: 'NullPointer Dragon',
-    totalQuests: 4,
+    totalQuests: 10,
   },
   {
     id: 'compose',
@@ -19,7 +19,7 @@ export const TRACKS: Track[] = [
     hex: '#00e5a0',
     icon: '🎨',
     bossName: 'Recomposition Hydra',
-    totalQuests: 4,
+    totalQuests: 10,
   },
   {
     id: 'retrofit',
@@ -29,7 +29,7 @@ export const TRACKS: Track[] = [
     hex: '#00d2ff',
     icon: '🌐',
     bossName: 'Timeout Leviathan',
-    totalQuests: 4,
+    totalQuests: 10,
   },
   {
     id: 'architecture',
@@ -39,7 +39,7 @@ export const TRACKS: Track[] = [
     hex: '#ffb800',
     icon: '🏛️',
     bossName: 'God-Activity Titan',
-    totalQuests: 4,
+    totalQuests: 10,
   },
 ];
 

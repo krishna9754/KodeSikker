@@ -1,11 +1,12 @@
 import { QUESTS, TRACKS } from './curriculum';
 import { EXTRA_QUESTS, EXTRA_TRACKS, LANGUAGES } from './languages';
 import { NEW_LANGUAGES, NEW_QUESTS, NEW_TRACKS } from './extraWorlds';
+import { ANDROID_EXPANSION_QUESTS } from './androidExpansion';
 import type { LanguageOption, Quest, Track, VideoLanguage } from '../types';
 
 export const ALL_LANGUAGES: LanguageOption[] = [...LANGUAGES, ...NEW_LANGUAGES];
 export const ALL_TRACKS: Track[] = [...TRACKS, ...EXTRA_TRACKS, ...NEW_TRACKS];
-export const ALL_QUESTS: Quest[] = [...QUESTS, ...EXTRA_QUESTS, ...NEW_QUESTS];
+export const ALL_QUESTS: Quest[] = [...QUESTS, ...ANDROID_EXPANSION_QUESTS, ...EXTRA_QUESTS, ...NEW_QUESTS];
 
 export const VIDEO_LANGUAGES: {
   id: VideoLanguage;
