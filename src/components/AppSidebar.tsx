@@ -187,8 +187,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 
   return (
     <>
-      {/* Desktop Sticky Sidebar */}
-      <aside className="hidden lg:block sticky top-0 h-screen z-30 shrink-0">{content}</aside>
+      {/* Desktop Fixed Sidebar (never scrolls with page!) */}
+      <aside className="hidden lg:block fixed inset-y-0 left-0 w-64 h-screen z-40 shrink-0">{content}</aside>
 
       {/* Mobile / Tablet Slide-Over Drawer */}
       {mobileOpen && (

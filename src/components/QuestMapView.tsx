@@ -189,42 +189,6 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
         </section>
       )}
 
-      {/* Clean Compact Language Dropdown Bar (replaces bulky grid) */}
-      <section className="game-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center text-xl border shrink-0"
-            style={{ backgroundColor: `${currentLang.hex}20`, borderColor: `${currentLang.hex}55` }}
-          >
-            {currentLang.icon}
-          </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
-              {t.map.selectedWorld} ({ALL_LANGUAGES.length})
-            </div>
-            <div className="font-display font-bold text-base text-white truncate">
-              {currentLang.name} <span className="text-slate-400 font-normal text-xs">— {currentLang.tagline}</span>
-            </div>
-          </div>
-        </div>
-        <select
-          value={currentLang.id}
-          onChange={(e) => onSelectLanguage(e.target.value as LanguageId)}
-          aria-label="Select programming language or framework"
-          className="bg-[#060911] border-2 border-cyan-500/50 focus:border-cyan-400 focus:outline-none rounded-xl px-4 py-2.5 text-sm font-display font-bold text-white cursor-pointer min-w-[230px]"
-        >
-          {(['Mobile', 'Frontend', 'Backend', 'CS & Core', 'Data & Cloud'] as const).map((cat) => (
-            <optgroup key={cat} label={cat}>
-              {ALL_LANGUAGES.filter((l) => l.category === cat).map((lang) => (
-                <option key={lang.id} value={lang.id}>
-                  {lang.icon} {lang.name} ({lang.badge})
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-      </section>
-
       {/* Active Language Tracks */}
       <section className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
