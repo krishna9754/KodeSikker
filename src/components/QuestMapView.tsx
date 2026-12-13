@@ -1,5 +1,5 @@
-import React from 'react';
-import { CheckCircle2, Lock, Play, Sparkles, Swords, Trophy, AlertTriangle, Tv2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { CheckCircle2, Lock, Play, Sparkles, Swords, Trophy, AlertTriangle, Tv2, ChevronDown, ChevronUp } from 'lucide-react';
 import { ALL_LANGUAGES, ALL_QUESTS, ALL_TRACKS } from '../data/catalog';
 import { computeBadges, getLevelInfo } from '../lib/firebaseSync';
 import { getStrings } from '../lib/i18n';
@@ -33,6 +33,7 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
 }) => {
   const currentLang = ALL_LANGUAGES.find((l) => l.id === progress.selectedLanguage) ?? ALL_LANGUAGES[0];
   const t = getStrings(progress.uiLanguage);
+  const [expandedTracks, setExpandedTracks] = useState<Record<string, boolean>>({});
   const visibleTracks = ALL_TRACKS.filter((t) => currentLang.trackIds.includes(t.id));
   const visibleQuests = ALL_QUESTS.filter((q) => currentLang.trackIds.includes(q.trackId));
 
@@ -272,9 +273,9 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
                   />
                 </div>
 
-                {/* Quest Nodes */}
+                {/* Quest Nodes (Compact: 4 shown by default + View All button) */}
                 <div className={`grid grid-cols-1 ${visibleTracks.length === 1 ? 'md:grid-cols-2' : ''} gap-2.5`}>
-                  {trackQuests.map((quest, idx) => {
+                  {(expandedTracks[track.id] ? trackQuests : trackQuests.slice(0, 4)).map((quest, idx) => {
                     const completed = progress.completedQuests.includes(quest.id);
                     const isBoss = quest.level === 'Boss';
                     return (
@@ -319,6 +320,24 @@ export const QuestMapView: React.FC<QuestMapViewProps> = ({
                     );
                   })}
                 </div>
+                {trackQuests.length > 4 && (
+                  <button
+                    onClick={() =>
+                      setExpandedTracks((prev) => ({ ...prev, [track.id]: !prev[track.id] }))
+                    }
+                    className="w-full py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-violet-400 text-xs font-display font-bold text-violet-300 hover:text-white flex items-center justify-center gap-1.5 transition cursor-pointer"
+                  >
+                    {expandedTracks[track.id] ? (
+                      <>
+                        Show Less <ChevronUp className="w-4 h-4" />
+                      </>
+                    ) : (
+                      <>
+                        View All {trackQuests.length} Quests ({trackQuests.length - 4} more) <ChevronDown className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             );
           })}

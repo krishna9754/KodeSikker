@@ -22,6 +22,7 @@ import type { LanguageCategory, LanguageId, NavTab, UiLanguage, UserProgress } f
 import { getLevelInfo } from '../lib/firebaseSync';
 import { ALL_LANGUAGES, ALL_QUESTS } from '../data/catalog';
 import { getStrings, UI_LANGUAGE_OPTIONS } from '../lib/i18n';
+import { speakText, stopSpeaking } from '../lib/voice';
 
 interface TopHudProps {
   progress: UserProgress;
@@ -245,17 +246,33 @@ export const TopHud: React.FC<TopHudProps> = ({
               {progress.hearts}/{progress.maxHearts}
             </button>
 
-            {/* Sound Toggle */}
+            {/* Voice & SFX Toggle */}
             <button
-              onClick={onToggleSound}
-              title={progress.soundEnabled ? 'Mute SFX' : 'Enable SFX'}
-              className="p-2 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white hover:border-slate-500 transition cursor-pointer"
+              onClick={() => {
+                const nextEnabled = !progress.soundEnabled;
+                onToggleSound();
+                if (nextEnabled) {
+                  speakText(
+                    progress.uiLanguage === 'hi'
+                      ? 'कोड सिक्कर वॉयस चालू है'
+                      : 'Kode Sikker voice and sound enabled!',
+                    progress.uiLanguage === 'hi' ? 'hi-IN' : 'en-IN'
+                  );
+                } else {
+                  stopSpeaking();
+                }
+              }}
+              title={progress.soundEnabled ? 'Voice & SFX ON (click to mute)' : 'Voice & SFX OFF (click to enable)'}
+              className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white hover:border-slate-500 transition cursor-pointer"
             >
               {progress.soundEnabled ? (
                 <Volume2 className="w-4 h-4 text-emerald-400" />
               ) : (
                 <VolumeX className="w-4 h-4 text-slate-500" />
               )}
+              <span className="hidden xl:inline text-[11px] font-bold">
+                {progress.soundEnabled ? 'Voice ON' : 'Muted'}
+              </span>
             </button>
           </div>
         </div>
