@@ -12,36 +12,36 @@ const PRESET_COMBOS: {
   desc: string;
 }[] = [
   {
-    id: 'preset-android-node',
-    label: 'Android + Express + MongoDB + Docker',
+    id: 'preset-compose-fb',
+    label: 'Compose + Retrofit + Firebase + MVVM',
     mode: 'app',
-    name: 'QuickMart Production App',
-    langs: ['android', 'express', 'mongodb', 'docker'],
-    desc: 'Native Kotlin Compose app connected to Node/Express REST API & MongoDB.',
+    name: 'Modern Android Production App',
+    langs: ['compose-ui', 'retrofit-lib', 'firebase-lib', 'mvvm-lib'],
+    desc: 'Complete modern Android stack with Compose UI, REST APIs, Firebase Auth/DB & MVVM.',
   },
   {
-    id: 'preset-next-py',
-    label: 'Next.js + Python AI + SQL',
+    id: 'preset-xml-retrofit',
+    label: 'Android XML + Kotlin + Retrofit + MVVM',
     mode: 'app',
-    name: 'KodeAI SaaS Dashboard',
-    langs: ['nextjs', 'python', 'sql', 'docker'],
-    desc: 'Full-stack Next.js frontend with Python FastAPI AI backend & Postgres/SQL.',
+    name: 'Classic Enterprise Android App',
+    langs: ['xml', 'android', 'retrofit-lib', 'mvvm-lib'],
+    desc: 'ConstraintLayout + ViewBinding + RecyclerView paired with Retrofit & MVVM.',
+  },
+  {
+    id: 'preset-next-tailwind',
+    label: 'Next.js + Tailwind + Express + MongoDB',
+    mode: 'app',
+    name: 'KodeSaaS Full-Stack Platform',
+    langs: ['nextjs', 'tailwind', 'express', 'mongodb'],
+    desc: 'Responsive Next.js + Tailwind frontend with Express REST API & MongoDB.',
   },
   {
     id: 'preset-game-multi',
-    label: 'Kotlin + Go + SQL + Docker (Game)',
+    label: 'Compose + Firebase + Go + Docker (Game)',
     mode: 'game',
-    name: 'ArenaClash Multiplayer Game',
-    langs: ['android', 'go', 'sql', 'docker'],
-    desc: 'Real-time 1v1 Android game with ultra-fast Go WebSocket matchmaking server.',
-  },
-  {
-    id: 'preset-unity-game',
-    label: 'C# + Express + MongoDB + SysDesign (Game)',
-    mode: 'game',
-    name: 'CyberRun Live Leaderboard Game',
-    langs: ['csharp', 'express', 'mongodb', 'sysdesign'],
-    desc: 'Cross-platform C# game backend with live ELO matchmaking & anti-cheat APIs.',
+    name: 'ArenaClash 1v1 Multiplayer Game',
+    langs: ['compose-ui', 'firebase-lib', 'go', 'docker'],
+    desc: 'Real-time Android game with Firebase Auth/DB & fast Go matchmaking server.',
   },
 ];
 
@@ -164,6 +164,77 @@ Headers: Authorization: Bearer <JWT_TOKEN>
     `Containerize all services with Docker Compose + GitHub Actions CI`,
   ];
 
+  // Intelligent Stack Analysis & Dynamic Step-by-Step Build Roadmap
+  const hasUi = selected.some((id) =>
+    ['android', 'compose-ui', 'xml', 'react', 'nextjs', 'htmlcss', 'tailwind', 'swift', 'dart', 'csharp'].includes(id)
+  );
+  const hasNetworkOrBackend = selected.some((id) =>
+    ['retrofit-lib', 'express', 'nodejs', 'python', 'java', 'springboot', 'go', 'rust', 'firebase-lib', 'nextjs'].includes(id)
+  );
+  const hasDatabase = selected.some((id) => ['firebase-lib', 'sql', 'mongodb'].includes(id));
+  const hasArch = selected.some((id) => ['mvvm-lib', 'sysdesign', 'android', 'nextjs', 'springboot'].includes(id));
+
+  const stackScore = [hasUi, hasNetworkOrBackend, hasDatabase, hasArch].filter(Boolean).length * 25;
+  const warnings: string[] = [];
+  if (!hasUi) warnings.push('UI layer missing — Compose, XML, React, Next.js, Flutter ya Tailwind add karo.');
+  if (!hasNetworkOrBackend) warnings.push('Networking/Backend missing — Retrofit, Express, Firebase ya Go add karo.');
+  if (!hasDatabase) warnings.push('Database missing — Firebase, SQL ya MongoDB add karke data persist karo.');
+  if (!hasArch) warnings.push('Architecture missing — MVVM ya SysDesign add karke code clean & scalable rakho.');
+
+  const roadmapSteps = [
+    {
+      phase: 'Step 1 • Planning & Architecture (Day 1)',
+      detail: `Screens list banao aur ${selectedMeta.map((m) => m.shortName).join(' + ')} ke folders & clean data contracts define karo.`,
+    },
+    {
+      phase: `Step 2 • UI Foundation (${clients.map((c) => c.shortName).join(' / ') || 'Client UI'})`,
+      detail: `Pehle core screens design karo (${
+        selected.includes('compose-ui')
+          ? 'Jetpack Compose + Material 3 + NavHost'
+          : selected.includes('xml')
+          ? 'XML ConstraintLayout + ViewBinding + RecyclerView'
+          : selected.includes('tailwind')
+          ? 'Responsive Tailwind Grid + Mobile-First Cards'
+          : 'Responsive Components & Navigation'
+      }) using dummy state.`,
+    },
+    {
+      phase: `Step 3 • Data & Networking (${
+        selected.includes('retrofit-lib') ? 'Retrofit' : selected.includes('firebase-lib') ? 'Firebase' : backends[0]?.shortName || 'API Layer'
+      })`,
+      detail: `${
+        selected.includes('retrofit-lib')
+          ? 'Retrofit interface, baseUrl("/"), OkHttp Auth Interceptor aur IOException/HttpException wrapper banao.'
+          : ''
+      } ${
+        selected.includes('firebase-lib')
+          ? 'Firebase Auth + Firestore callbackFlow + UID-based Security Rules setup karo.'
+          : ''
+      } ${
+        !selected.includes('retrofit-lib') && !selected.includes('firebase-lib')
+          ? 'REST/JSON endpoints, input validation, JWT auth middleware aur proper status codes (200/201/401/500) banao.'
+          : ''
+      }`.trim(),
+    },
+    {
+      phase: `Step 4 • State & Architecture (${selected.includes('mvvm-lib') ? 'MVVM + Clean Arch' : 'State Layer'})`,
+      detail:
+        mode === 'game'
+          ? 'Game loop, physics/scoring state, anti-cheat server validation & real-time room sync connect karo.'
+          : 'Loading / Success / Error sealed UiState, StateFlow/Store aur Repository pattern se UI ko data se connect karo.',
+    },
+    {
+      phase: 'Step 5 • Testing, Security & Polish',
+      detail: 'Edge cases (no internet, empty state, slow loading, invalid inputs) handle karo + unit tests & responsive checks chalao.',
+    },
+    {
+      phase: 'Step 6 • Ship & Deploy Live',
+      detail: `${
+        selected.includes('docker') ? 'Docker Compose multi-stage build + ' : ''
+      }GitHub push, environment secrets secure karna, aur live production deploy (Play Store / Vercel / Cloud)!`,
+    },
+  ];
+
   const handleCopy = (key: string, text: string) => {
     navigator.clipboard.writeText(text).catch(() => {});
     setCopiedKey(key);
@@ -270,6 +341,52 @@ Headers: Authorization: Bearer <JWT_TOKEN>
               </button>
             );
           })}
+        </div>
+      </section>
+
+      {/* Smart Stack Analysis & Step-by-Step Build Roadmap */}
+      <section className="game-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display font-bold text-xl text-white flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-amber-400" />
+              Smart Stack Analysis &amp; Step-by-Step Guide
+            </h2>
+            <p className="text-xs text-slate-400">
+              Selected stack ko analyze karke exact batata hai kaise-kaise step follow karke project complete hoga!
+            </p>
+          </div>
+          <span
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-display font-bold border-2 ${
+              stackScore === 100
+                ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
+                : stackScore >= 75
+                ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300'
+                : 'bg-amber-500/20 border-amber-400 text-amber-300'
+            }`}
+          >
+            Stack Readiness: {stackScore}%
+          </span>
+        </div>
+
+        {warnings.length > 0 && (
+          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/35 space-y-1">
+            <div className="text-xs font-bold text-amber-300">⚠️ Recommendations to complete your stack:</div>
+            <ul className="list-disc list-inside text-xs text-amber-100/90 space-y-0.5">
+              {warnings.map((w, i) => (
+                <li key={i}>{w}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {roadmapSteps.map((rs, idx) => (
+            <div key={idx} className="p-4 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-1.5">
+              <div className="text-xs font-display font-bold text-emerald-300">{rs.phase}</div>
+              <p className="text-xs text-slate-300 leading-relaxed">{rs.detail}</p>
+            </div>
+          ))}
         </div>
       </section>
 
