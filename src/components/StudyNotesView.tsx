@@ -52,6 +52,7 @@ export const StudyNotesView: React.FC<StudyNotesViewProps> = ({
   const currentLang = ALL_LANGUAGES.find((l) => l.id === selectedLanguage) ?? ALL_LANGUAGES[0];
   const langTracks = ALL_TRACKS.filter((t) => currentLang.trackIds.includes(t.id));
   const breakdownLabels = getBreakdownLabels(uiLanguage);
+  const showListenBtn = uiLanguage === 'en' || uiLanguage === 'hi';
 
   const zeroChapters = useMemo(
     () => DEEP_FOUNDATION_CHAPTERS.filter((ch) => ch.lang === selectedLanguage),
@@ -242,15 +243,17 @@ export const StudyNotesView: React.FC<StudyNotesViewProps> = ({
                       </span>
                       <h3 className="font-display font-bold text-base text-white">{ch.title}</h3>
                     </div>
-                    <button
-                      onClick={() =>
-                        handleSpeak(ch.id, `${ch.title}. ${ch.summary}. ${ch.whatItDoes}. ${ch.whyUseIt}`)
-                      }
-                      className="p-2 rounded-lg bg-slate-800 border border-slate-700 text-emerald-300 hover:text-white cursor-pointer shrink-0"
-                      title="Listen aloud"
-                    >
-                      {speakingId === ch.id ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4" />}
-                    </button>
+                    {showListenBtn && (
+                      <button
+                        onClick={() =>
+                          handleSpeak(ch.id, `${ch.title}. ${ch.summary}. ${ch.whatItDoes}. ${ch.whyUseIt}`)
+                        }
+                        className="p-2 rounded-lg bg-slate-800 border border-slate-700 text-emerald-300 hover:text-white cursor-pointer shrink-0"
+                        title="Listen aloud"
+                      >
+                        {speakingId === ch.id ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4" />}
+                      </button>
+                    )}
                   </div>
                   <p className="text-xs text-slate-300">{ch.summary}</p>
                   <pre className="bg-[#060911] border border-slate-800 rounded-xl p-3 text-xs text-cyan-200 overflow-x-auto">
@@ -336,17 +339,19 @@ export const StudyNotesView: React.FC<StudyNotesViewProps> = ({
                   <p className="text-sm text-slate-300">{quest.subtitle}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    onClick={() => handleSpeak(quest.id, voiceScript)}
-                    className={`px-3 py-2 rounded-xl border text-xs font-display font-bold flex items-center gap-1.5 cursor-pointer transition ${
-                      speakingId === quest.id
-                        ? 'bg-rose-500/20 border-rose-400 text-rose-200'
-                        : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25'
-                    }`}
-                  >
-                    {speakingId === quest.id ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-                    {speakingId === quest.id ? 'Stop' : 'Listen'}
-                  </button>
+                  {showListenBtn && (
+                    <button
+                      onClick={() => handleSpeak(quest.id, voiceScript)}
+                      className={`px-3 py-2 rounded-xl border text-xs font-display font-bold flex items-center gap-1.5 cursor-pointer transition ${
+                        speakingId === quest.id
+                          ? 'bg-rose-500/20 border-rose-400 text-rose-200'
+                          : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25'
+                      }`}
+                    >
+                      {speakingId === quest.id ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+                      {speakingId === quest.id ? 'Stop' : 'Listen'}
+                    </button>
+                  )}
                   <button
                     onClick={() => onOpenArena(quest)}
                     className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-violet-400 text-xs font-display font-bold text-violet-300 hover:text-white flex items-center gap-1.5 cursor-pointer transition"
