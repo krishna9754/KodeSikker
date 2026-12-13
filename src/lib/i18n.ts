@@ -15,6 +15,7 @@ export interface UiStrings {
     map: string;
     study: string;
     arena: string;
+    stacklab: string;
     videos: string;
     exams: string;
     projects: string;
@@ -73,6 +74,7 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
       map: 'Quest Map',
       study: 'Study Notes',
       arena: 'Code Arena',
+      stacklab: 'Stack Lab',
       videos: 'Videos',
       exams: 'Pro Tests',
       projects: 'Projects',
@@ -130,6 +132,7 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
       map: 'Quest Map',
       study: 'Study Notes',
       arena: 'Code Arena',
+      stacklab: 'Stack Lab',
       videos: 'Videos',
       exams: 'Pro Tests',
       projects: 'Projects',
@@ -187,6 +190,7 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
       map: 'क्वेस्ट मैप',
       study: 'स्टडी नोट्स',
       arena: 'कोड एरीना',
+      stacklab: 'स्टैक लैब',
       videos: 'वीडियो',
       exams: 'प्रो टेस्ट',
       projects: 'प्रोजेक्ट्स',
@@ -244,6 +248,7 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
       map: 'குவெஸ்ட் மேப்',
       study: 'படிப்பு',
       arena: 'கோட் அரீனா',
+      stacklab: 'ஸ்டாக் லேಬ್',
       videos: 'வீடியோக்கள்',
       exams: 'தேர்வுகள்',
       projects: 'திட்டங்கள்',
@@ -301,6 +306,7 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
       map: 'క్వెస్ట్ మ్యాప్',
       study: 'స్టడీ నోట్స్',
       arena: 'కోడ్ అరీనా',
+      stacklab: 'స్టాక్ ల్యాబ్',
       videos: 'వీడియోలు',
       exams: 'పరీక్షలు',
       projects: 'ప్రాజెక్ట్స్',
@@ -358,6 +364,7 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
       map: 'ಕ್ವೆಸ್ಟ್ ಮ್ಯಾಪ್',
       study: 'ಸ್ಟಡಿ ನೋಟ್ಸ್',
       arena: 'ಕೋಡ್ ಅರೀನಾ',
+      stacklab: 'ಸ್ಟ್ಯಾಕ್ ಲ್ಯಾಬ್',
       videos: 'ವೀಡಿಯೋಗಳು',
       exams: 'ಪರೀಕ್ಷೆಗಳು',
       projects: 'ಪ್ರಾಜೆಕ್ಟ್ಸ್',
@@ -415,6 +422,7 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
       map: 'কোয়েস্ট ম্যাপ',
       study: 'স্টাডি নোটস',
       arena: 'কোড অ্যারেনা',
+      stacklab: 'স্ট্যাক ল্যাব',
       videos: 'ভিডিও',
       exams: 'পরীক্ষা',
       projects: 'প্রজেক্টস',

@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { TopHud } from './components/TopHud';
+import { AppSidebar } from './components/AppSidebar';
 import { QuestMapView } from './components/QuestMapView';
 import { StudyNotesView } from './components/StudyNotesView';
 import { QuestArenaView } from './components/QuestArenaView';
+import { StackLabView } from './components/StackLabView';
 import { ExamsView } from './components/ExamsView';
 import { ProjectsView } from './components/ProjectsView';
 import { BugHuntView } from './components/BugHuntView';
@@ -28,6 +30,7 @@ export function App() {
     return (saved.lastQuestId && ALL_QUESTS.find((q) => q.id === saved.lastQuestId)) || ALL_QUESTS[0];
   });
   const [activeStage, setActiveStage] = useState<ArenaStage>(() => loadLocalProgress().lastQuestStage ?? 'learn');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -220,18 +223,27 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <TopHud
+    <div className="min-h-screen flex bg-transparent">
+      <AppSidebar
         progress={progress}
         activeTab={activeTab}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
         onSelectTab={handleSelectTab}
-        onSelectLanguage={handleSelectLanguage}
-        onSelectUiLanguage={handleSelectUiLanguage}
-        onToggleSound={handleToggleSound}
         onRefillHearts={handleRefillHearts}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-8 overflow-x-hidden">
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
+        <TopHud
+          progress={progress}
+          activeTab={activeTab}
+          onOpenMenu={() => setMobileMenuOpen(true)}
+          onSelectLanguage={handleSelectLanguage}
+          onSelectUiLanguage={handleSelectUiLanguage}
+          onToggleSound={handleToggleSound}
+        />
+
+        <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 py-5 sm:py-7 overflow-x-hidden">
         {activeTab === 'map' && (
           <QuestMapView
             progress={progress}
@@ -272,6 +284,8 @@ export function App() {
             onRecordMistake={handleRecordMistake}
           />
         )}
+
+        {activeTab === 'stacklab' && <StackLabView />}
 
         {activeTab === 'videos' && (
           <VideoTutorView
@@ -317,6 +331,7 @@ export function App() {
       <footer className="border-t border-slate-800/70 py-5 px-4 text-center text-xs text-slate-500">
         {t.footer}
       </footer>
+      </div>
 
       {/* Floating Game Toast */}
       {toast && (
