@@ -284,11 +284,12 @@ export function App() {
           />
         )}
 
-        {activeTab === 'stacklab' && <StackLabView />}
+        {activeTab === 'stacklab' && <StackLabView uiLanguage={progress.uiLanguage} />}
 
         {activeTab === 'videos' && (
           <VideoTutorView
             selectedLanguage={progress.selectedLanguage}
+            uiLanguage={progress.uiLanguage}
             videoLanguage={progress.videoLanguage ?? 'hindi'}
             onChangeVideoLanguage={handleChangeVideoLanguage}
           />

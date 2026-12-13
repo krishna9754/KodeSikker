@@ -12,6 +12,7 @@ import type { LanguageId, VideoLanguage } from '../types';
 interface VideoTutorViewProps {
   selectedLanguage: LanguageId;
   initialTopic?: string;
+  uiLanguage?: string;
   videoLanguage: VideoLanguage;
   onChangeVideoLanguage: (lang: VideoLanguage) => void;
   onClose?: () => void;
@@ -21,11 +22,13 @@ interface VideoTutorViewProps {
 export const VideoTutorView: React.FC<VideoTutorViewProps> = ({
   selectedLanguage,
   initialTopic,
+  uiLanguage,
   videoLanguage,
   onChangeVideoLanguage,
   onClose,
   compact = false,
 }) => {
+  const isEnglish = uiLanguage === 'en';
   const currentTech = ALL_LANGUAGES.find((l) => l.id === selectedLanguage) ?? ALL_LANGUAGES[0];
   const [topic, setTopic] = useState(initialTopic || `${currentTech.name} full course`);
   const [customUrl, setCustomUrl] = useState('');
@@ -79,10 +82,12 @@ export const VideoTutorView: React.FC<VideoTutorViewProps> = ({
               <Tv2 className="w-3.5 h-3.5" /> Verified Video Tutor
             </div>
             <h2 className="text-2xl sm:text-3xl font-display font-bold text-white mt-1">
-              Kahi Atak Gaye? Video Dekhkar Samjho!
+              {isEnglish ? 'Stuck? Watch & Learn Instantly!' : 'Kahi Atak Gaye? Video Dekhkar Samjho!'}
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
-              Ab real embedded YouTube videos direct yahin play hote hain — Hindi, English, Tamil, Telugu &amp; more!
+              {isEnglish
+                ? 'Watch curated embedded YouTube tutorials right here in Hindi, English, Tamil, Telugu & more.'
+                : 'Ab real embedded YouTube videos direct yahin play hote hain — Hindi, English, Tamil, Telugu & more!'}
             </p>
           </div>
           {onClose && (

@@ -6,10 +6,14 @@ export interface DeepChapter {
   stage: 'Zero (Absolute Beginner)' | 'Core Foundation' | 'Advanced Production';
   title: string;
   summary: string;
+  summaryEn?: string;
   code: string;
   whatItDoes: string;
+  whatItDoesEn?: string;
   whyUseIt: string;
+  whyUseItEn?: string;
   mistakeToAvoid: string;
+  mistakeToAvoidEn?: string;
 }
 
 export const DEEP_FOUNDATION_CHAPTERS: DeepChapter[] = [
@@ -18,19 +22,27 @@ export const DEEP_FOUNDATION_CHAPTERS: DeepChapter[] = [
     id: 'kt-zero-1', lang: 'android', stage: 'Zero (Absolute Beginner)',
     title: '0.1 Hello World & main() Entry Point',
     summary: 'Har Kotlin program `fun main()` se start hota hai — yeh computer ko batata hai ki execution kahan se shuru karni hai.',
+    summaryEn: 'Every Kotlin program starts from `fun main()` — it tells the compiler exactly where execution begins.',
     code: `fun main() {\n    println("Namaste Kode Sikker!")\n}`,
     whatItDoes: '`println()` console screen par text print karke new line add karta hai.',
+    whatItDoesEn: '`println()` prints text to the console followed by a newline.',
     whyUseIt: 'Sabse pehla step hai syntax, compiler aur output flow samajhne ke liye.',
+    whyUseItEn: 'The essential first step to understand syntax, compilation, and program output.',
     mistakeToAvoid: 'Function naam `Main()` capital `M` mat likhna — Kotlin case-sensitive hai (`main()`).',
+    mistakeToAvoidEn: 'Do not capitalize `Main()` — Kotlin is case-sensitive and requires `main()`.',
   },
   {
     id: 'kt-zero-2', lang: 'android', stage: 'Zero (Absolute Beginner)',
     title: '0.2 All Data Types (Int, Double, Boolean, Char, String)',
     summary: 'Variables me alag-alag tarah ka data store hota hai — numbers, decimals, true/false aur text.',
+    summaryEn: 'Variables store different kinds of data — whole numbers, decimals, booleans, characters, and text.',
     code: `val age: Int = 21\nval rating: Double = 4.9\nval isPro: Boolean = true\nval grade: Char = 'A'\nval name: String = "Krishna"`,
     whatItDoes: 'Kotlin type-safe hai — har variable ka type fixed hota hai (ya compiler auto-infer karta hai).',
+    whatItDoesEn: 'Kotlin is strictly type-safe — every variable has a known type checked at compile time.',
     whyUseIt: 'Galat type (jaise age me `"abc"`) compile time par hi pakda jata hai.',
+    whyUseItEn: 'Type mismatches (like assigning `"abc"` to an `Int`) are caught before your app even runs.',
     mistakeToAvoid: '`Char` me single quotes `\'A\'` aur `String` me double quotes `"A"` use karo.',
+    mistakeToAvoidEn: 'Use single quotes `\'A\'` for `Char` and double quotes `"A"` for `String`.',
   },
   {
     id: 'kt-zero-3', lang: 'android', stage: 'Zero (Absolute Beginner)',

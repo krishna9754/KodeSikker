@@ -65,6 +65,22 @@ export interface UiStrings {
     startCodeBattle: string;
     nextQuest: string;
   };
+  study: {
+    badge: string;
+    startFromZero: string;
+    allTopics: string;
+    basicsHeading: string;
+    openFullBasics: string;
+    avoidLabel: string;
+    bestExample: string;
+    solvedQa: string;
+    practiceBtn: string;
+    viewAll: string;
+    pageMode: string;
+    listen: string;
+    stop: string;
+    compactSub: string;
+  };
   footer: string;
 }
 
@@ -125,7 +141,23 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
       startCodeBattle: 'Start Code Battle ⚔️',
       nextQuest: 'Next Quest →',
     },
-    footer: 'Kode Sikker • 23 Languages & Frameworks • Hindi, Hinglish, English, Tamil, Telugu & more',
+    study: {
+      badge: 'Zero-to-Hero Study Notes • No Quiz Pressure',
+      startFromZero: 'Start from Zero',
+      allTopics: 'All Topics',
+      basicsHeading: 'Absolute Beginner Basics (Hello World → Advanced)',
+      openFullBasics: 'Open full syllabus',
+      avoidLabel: 'Avoid',
+      bestExample: 'Best Complete Example',
+      solvedQa: 'Solved Interview Q&A',
+      practiceBtn: 'Practice →',
+      viewAll: 'View All',
+      pageMode: 'Page Mode',
+      listen: 'Listen',
+      stop: 'Stop',
+      compactSub: 'Complete basic-to-advanced notes with pagination — zero endless scrolling!',
+    },
+    footer: 'Kode Sikker • 29 Languages & Frameworks • Hindi, Hinglish, English, Tamil, Telugu & more',
   },
   en: {
     nav: {
@@ -183,7 +215,23 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
       startCodeBattle: 'Start Code Battle ⚔️',
       nextQuest: 'Next Quest →',
     },
-    footer: 'Kode Sikker • 23 Languages & Frameworks • Gamified Coding Academy',
+    study: {
+      badge: 'Zero-to-Hero Study Notes • No Quiz Pressure',
+      startFromZero: 'Start from Zero',
+      allTopics: 'All Topics',
+      basicsHeading: 'Complete Syllabus (Basics → Advanced)',
+      openFullBasics: 'Open full syllabus',
+      avoidLabel: 'Avoid',
+      bestExample: 'Best Complete Example',
+      solvedQa: 'Solved Interview Q&A',
+      practiceBtn: 'Practice →',
+      viewAll: 'View All',
+      pageMode: 'Page Mode',
+      listen: 'Listen',
+      stop: 'Stop',
+      compactSub: 'Complete basic-to-advanced notes with pagination — zero endless scrolling.',
+    },
+    footer: 'Kode Sikker • 29 Languages & Frameworks • Gamified Coding Academy',
   },
   hi: {
     nav: {
@@ -241,7 +289,23 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
       startCodeBattle: 'कोड बैटल शुरू करें ⚔️',
       nextQuest: 'अगला क्वेस्ट →',
     },
-    footer: 'Kode Sikker • 23 भाषाएं और फ्रेमवर्क • हिन्दी, Hinglish, English, Tamil, Telugu',
+    study: {
+      badge: 'जीरो-टू-हीरो स्टडी नोट्स • बिना क्विज़ दबाव',
+      startFromZero: 'जीरो से शुरू',
+      allTopics: 'सभी टॉपिक्स',
+      basicsHeading: 'पूर्ण सिलेबस (बेसिक से एडवांस)',
+      openFullBasics: 'पूरा सिलेबस खोलें',
+      avoidLabel: 'बचें',
+      bestExample: 'सर्वश्रेष्ठ पूरा उदाहरण',
+      solvedQa: 'हल किए गए इंटरव्यू प्रश्न',
+      practiceBtn: 'अभ्यास →',
+      viewAll: 'सभी देखें',
+      pageMode: 'पेज मोड',
+      listen: 'सुनें',
+      stop: 'रोकें',
+      compactSub: 'पेजिनेशन के साथ बेसिक से एडवांस तक पूरे नोट्स!',
+    },
+    footer: 'Kode Sikker • 29 भाषाएं और फ्रेमवर्क • हिन्दी, Hinglish, English, Tamil, Telugu',
   },
   ta: {
     nav: {
@@ -299,7 +363,23 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
       startCodeBattle: 'தொடங்கு ⚔️',
       nextQuest: 'அடுத்தது →',
     },
-    footer: 'Kode Sikker • 23 மொழிகள் & கட்டமைப்புகள்',
+    study: {
+      badge: 'Zero-to-Hero Notes',
+      startFromZero: 'அடிப்படையிலிருந்து',
+      allTopics: 'அனைத்து தலைப்புகள்',
+      basicsHeading: 'முழு பாடத்திட்டம் (அடிப்படை → மேம்பட்ட)',
+      openFullBasics: 'முழுமையாக திற',
+      avoidLabel: 'தவிர்க்கவும்',
+      bestExample: 'சிறந்த உதாரணம்',
+      solvedQa: 'நேர்காணல் கேள்விகள்',
+      practiceBtn: 'பயிற்சி →',
+      viewAll: 'அனைத்தும்',
+      pageMode: 'பக்க முறை',
+      listen: 'கேள்',
+      stop: 'நிறுத்து',
+      compactSub: 'அடிப்படை முதல் மேம்பட்ட நிலை வரை முழு குறிப்புகள்.',
+    },
+    footer: 'Kode Sikker • 29 மொழிகள் & கட்டமைப்புகள்',
   },
   te: {
     nav: {
@@ -357,7 +437,23 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
       startCodeBattle: 'ప్రారంభించు ⚔️',
       nextQuest: 'తర్వాతిది →',
     },
-    footer: 'Kode Sikker • 23 భాషలు & ఫ్రేమ్‌వర్క్‌లు',
+    study: {
+      badge: 'Zero-to-Hero Notes',
+      startFromZero: 'జీరో నుండి ప్రారంభం',
+      allTopics: 'అన్ని టాపిక్స్',
+      basicsHeading: 'పూర్తి సిలబస్ (బేసిక్ → అడ్వాన్స్)',
+      openFullBasics: 'పూర్తిగా చూడు',
+      avoidLabel: 'నివారించండి',
+      bestExample: 'ఉత్తమ ఉదాహరణ',
+      solvedQa: 'ఇంటర్వ్యూ ప్రశ్నలు',
+      practiceBtn: 'ప్రాక్టీస్ →',
+      viewAll: 'అన్నీ చూడు',
+      pageMode: 'పేజ్ మోడ్',
+      listen: 'వినండి',
+      stop: 'ఆపు',
+      compactSub: 'పేజినేషన్‌తో పూర్తి బేసిక్ నుండి అడ్వాన్స్ నోట్స్.',
+    },
+    footer: 'Kode Sikker • 29 భాషలు & ఫ్రేమ్‌వర్క్‌లు',
   },
   kn: {
     nav: {
@@ -415,7 +511,23 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
       startCodeBattle: 'ಪ್ರಾರಂಭಿಸಿ ⚔️',
       nextQuest: 'ಮುಂದಿನದು →',
     },
-    footer: 'Kode Sikker • 23 ಭಾಷೆಗಳು & ಫ್ರೇಮ್‌ವರ್ಕ್ಸ್',
+    study: {
+      badge: 'Zero-to-Hero Notes',
+      startFromZero: 'ಮೂಲದಿಂದ ಪ್ರಾರಂಭ',
+      allTopics: 'ಎಲ್ಲಾ ವಿಷಯಗಳು',
+      basicsHeading: 'ಪೂರ್ಣ ಪಠ್ಯಕ್ರಮ (ಬೇಸಿಕ್ → ಅಡ್ವಾನ್ಸ್)',
+      openFullBasics: 'ಪೂರ್ಣ ನೋಡಿ',
+      avoidLabel: 'ತಪ್ಪಿಸಿ',
+      bestExample: 'ಅತ್ಯುತ್ತಮ ಉದಾಹರಣೆ',
+      solvedQa: 'ಸಂದರ್ಶನ ಪ್ರಶ್ನೆಗಳು',
+      practiceBtn: 'ಅಭ್ಯಾಸ →',
+      viewAll: 'ಎಲ್ಲಾ ನೋಡಿ',
+      pageMode: 'ಪೇಜ್ ಮೋಡ್',
+      listen: 'ಕೇಳಿ',
+      stop: 'ನಿಲ್ಲಿಸಿ',
+      compactSub: 'ಬೇಸಿಕ್ ನಿಂದ ಅಡ್ವಾನ್ಸ್ ವರೆಗೆ ಸಂಪೂರ್ಣ ನೋಟ್ಸ್.',
+    },
+    footer: 'Kode Sikker • 29 ಭಾಷೆಗಳು & ಫ್ರೇಮ್‌ವರ್ಕ್ಸ್',
   },
   bn: {
     nav: {
@@ -473,7 +585,23 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
       startCodeBattle: 'শুরু করুন ⚔️',
       nextQuest: 'পরবর্তী →',
     },
-    footer: 'Kode Sikker • 23 ভাষা ও ফ্রেমওয়ার্ক',
+    study: {
+      badge: 'Zero-to-Hero Notes',
+      startFromZero: 'শূন্য থেকে শুরু',
+      allTopics: 'সব টপিক',
+      basicsHeading: 'সম্পূর্ণ সিলেবাস (বেসিক → অ্যাডভান্স)',
+      openFullBasics: 'সম্পূর্ণ দেখুন',
+      avoidLabel: 'এড়িয়ে চলুন',
+      bestExample: 'সেরা উদাহরণ',
+      solvedQa: 'ইন্টারভিউ প্রশ্নোত্তর',
+      practiceBtn: 'অনুশীলন →',
+      viewAll: 'সব দেখুন',
+      pageMode: 'পেজ মোড',
+      listen: 'শুনুন',
+      stop: 'থামান',
+      compactSub: 'পেজিনেশন সহ বেসিক থেকে অ্যাডভান্স নোটস।',
+    },
+    footer: 'Kode Sikker • 29 ভাষা ও ফ্রেমওয়ার্ক',
   },
 };
 

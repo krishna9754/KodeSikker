@@ -174,6 +174,7 @@ export const QuestArenaView: React.FC<QuestArenaViewProps> = ({
         <VideoTutorView
           selectedLanguage={langMeta.id}
           initialTopic={`${langMeta.shortName} ${quest.title}`}
+          uiLanguage={uiLanguage}
           videoLanguage={videoLanguage}
           onChangeVideoLanguage={onChangeVideoLanguage}
           onClose={() => setShowVideoHelp(false)}

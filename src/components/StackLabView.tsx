@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, Copy, FolderTree, Gamepad2, Layers, ShieldCheck, Sparkles, Building2 } from 'lucide-react';
 import { ALL_LANGUAGES } from '../data/catalog';
-import type { LanguageId } from '../types';
+import type { LanguageId, UiLanguage } from '../types';
 
 const PRESET_COMBOS: {
   id: string;
@@ -45,7 +45,8 @@ const PRESET_COMBOS: {
   },
 ];
 
-export const StackLabView: React.FC = () => {
+export const StackLabView: React.FC<{ uiLanguage?: UiLanguage }> = ({ uiLanguage }) => {
+  const isEnglish = uiLanguage === 'en';
   const [selected, setSelected] = useState<LanguageId[]>(['android', 'express', 'mongodb', 'docker']);
   const [mode, setMode] = useState<'app' | 'game'>('app');
   const [projectName, setProjectName] = useState('QuickMart Production App');
@@ -251,10 +252,14 @@ Headers: Authorization: Bearer <JWT_TOKEN>
               <Layers className="w-3.5 h-3.5" /> Multi-Language Stack Lab
             </div>
             <h1 className="text-2xl sm:text-3xl font-display font-bold text-white">
-              2+ Languages Mix Karke Company-Level App ya Game Banao!
+              {isEnglish
+                ? 'Combine 2+ Languages to Build Company-Level Apps & Games'
+                : '2+ Languages Mix Karke Company-Level App ya Game Banao!'}
             </h1>
             <p className="text-xs sm:text-sm text-slate-300">
-              Apna custom combo pick karo — architecture flow, monorepo folder tree, integration code &amp; production checklist instant generate hoga!
+              {isEnglish
+                ? 'Pick your custom stack to instantly generate an architecture flow, monorepo tree, integration contract, and launch roadmap.'
+                : 'Apna custom combo pick karo — architecture flow, monorepo folder tree, integration code & production checklist instant generate hoga!'}
             </p>
           </div>
 

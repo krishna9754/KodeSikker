@@ -16,7 +16,9 @@ import {
 } from 'lucide-react';
 import { ALL_LANGUAGES, ALL_QUESTS, ALL_TRACKS } from '../data/catalog';
 import { DEEP_FOUNDATION_CHAPTERS } from '../data/deepNotes';
+import { getFullSyllabus } from '../data/fullSyllabus';
 import { explainQuestConcepts, getBreakdownLabels } from '../lib/conceptExplainer';
+import { getStrings } from '../lib/i18n';
 import { mapUiLangToSarvamCode, speakText, stopSpeaking } from '../lib/voice';
 import type { LanguageId, Quest, TrackId, UiLanguage } from '../types';
 
@@ -52,7 +54,13 @@ export const StudyNotesView: React.FC<StudyNotesViewProps> = ({
   const currentLang = ALL_LANGUAGES.find((l) => l.id === selectedLanguage) ?? ALL_LANGUAGES[0];
   const langTracks = ALL_TRACKS.filter((t) => currentLang.trackIds.includes(t.id));
   const breakdownLabels = getBreakdownLabels(uiLanguage);
+  const t = getStrings(uiLanguage);
   const showListenBtn = uiLanguage === 'en' || uiLanguage === 'hi';
+  const syllabus = useMemo(
+    () => getFullSyllabus(currentLang.id, currentLang.name, uiLanguage),
+    [currentLang.id, currentLang.name, uiLanguage]
+  );
+  const isEnglish = uiLanguage === 'en';
 
   const zeroChapters = useMemo(
     () => DEEP_FOUNDATION_CHAPTERS.filter((ch) => ch.lang === selectedLanguage),
@@ -117,13 +125,13 @@ export const StudyNotesView: React.FC<StudyNotesViewProps> = ({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold uppercase tracking-wider">
-              <BookOpen className="w-3.5 h-3.5" /> Zero-to-Hero Study Notes • No Quiz Pressure
+              <BookOpen className="w-3.5 h-3.5" /> {t.study.badge}
             </div>
             <h1 className="text-2xl sm:text-3xl font-display font-bold text-white">
               {currentLang.icon} {currentLang.name} — Complete Syllabus
             </h1>
             <p className="text-xs sm:text-sm text-slate-300">
-              {zeroChapters.length} Zero-to-Hero basics + {ALL_QUESTS.filter((q) => currentLang.trackIds.includes(q.trackId)).length} deep topics — pagination ke saath taaki endless scrolling na ho!
+              {t.study.compactSub}
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -132,14 +140,14 @@ export const StudyNotesView: React.FC<StudyNotesViewProps> = ({
               className="game-btn game-btn-ghost px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer"
             >
               <LayoutList className="w-4 h-4" />
-              {viewAll ? 'Page Mode' : `View All (${totalPages})`}
+              {viewAll ? t.study.pageMode : `${t.study.viewAll} (${totalPages})`}
             </button>
             <button
               onClick={onOpenVideo}
               className="game-btn game-btn-cyan px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer"
             >
               <Tv2 className="w-4 h-4" />
-              Videos
+              {t.nav.videos}
             </button>
           </div>
         </div>
@@ -187,7 +195,7 @@ export const StudyNotesView: React.FC<StudyNotesViewProps> = ({
                   : 'bg-slate-900/70 border-slate-800 text-amber-200/80 hover:border-amber-400/50'
               }`}
             >
-              🌱 Start from Zero ({zeroChapters.length})
+              🌱 {t.study.startFromZero} ({zeroChapters.length})
             </button>
           )}
           <button
@@ -198,7 +206,7 @@ export const StudyNotesView: React.FC<StudyNotesViewProps> = ({
                 : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:text-white'
             }`}
           >
-            All Topics ({ALL_QUESTS.filter((q) => currentLang.trackIds.includes(q.trackId)).length})
+            {t.study.allTopics} ({ALL_QUESTS.filter((q) => currentLang.trackIds.includes(q.trackId)).length})
           </button>
           {langTracks.map((tr) => (
             <button
@@ -216,20 +224,50 @@ export const StudyNotesView: React.FC<StudyNotesViewProps> = ({
         </div>
       </section>
 
+      {/* COMPLETE BASIC -> ADVANCED SYLLABUS ROADMAP FOR EVERY LANGUAGE */}
+      {trackFilter === 'all' && !viewAll && safePageIdx === 0 && (
+        <section className="game-card rounded-3xl p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display font-bold text-base sm:text-lg text-emerald-300">
+              🗺️ {t.study.basicsHeading} — {currentLang.name}
+            </h2>
+            <span className="text-[11px] font-mono text-slate-400">
+              {isEnglish ? 'Complete 4-Stage Mastery Map' : 'Zero → Production Complete Map'}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {syllabus.map((stage) => (
+              <div key={stage.level} className="p-3.5 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-2">
+                <div className="text-xs font-display font-bold text-cyan-300">{stage.level}</div>
+                <p className="text-[11px] text-slate-400 leading-snug">{stage.summary}</p>
+                <ul className="space-y-1">
+                  {stage.topics.map((topic) => (
+                    <li key={topic} className="text-[11px] text-slate-200 flex items-start gap-1.5">
+                      <span className="text-emerald-400 mt-0.5">•</span>
+                      <span>{topic}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* ZERO-TO-HERO ABSOLUTE BEGINNER CHAPTERS */}
       {(trackFilter === 'zero' || (trackFilter === 'all' && !viewAll && safePageIdx === 0)) &&
         zeroChapters.length > 0 && (
           <section className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="font-display font-bold text-lg text-amber-300">
-                🌱 Absolute Beginner Basics (Hello World → OOP)
+                🌱 {t.study.startFromZero} (Hello World → OOP)
               </h2>
               {trackFilter === 'all' && (
                 <button
                   onClick={() => setTrackFilter('zero')}
                   className="text-xs text-cyan-400 hover:underline cursor-pointer"
                 >
-                  Open full basics ({zeroChapters.length}) →
+                  {t.study.openFullBasics} ({zeroChapters.length}) →
                 </button>
               )}
             </div>
@@ -255,14 +293,25 @@ export const StudyNotesView: React.FC<StudyNotesViewProps> = ({
                       </button>
                     )}
                   </div>
-                  <p className="text-xs text-slate-300">{ch.summary}</p>
+                  <p className="text-xs text-slate-300">
+                    {isEnglish ? ch.summaryEn ?? ch.summary : ch.summary}
+                  </p>
                   <pre className="bg-[#060911] border border-slate-800 rounded-xl p-3 text-xs text-cyan-200 overflow-x-auto">
                     <code>{ch.code}</code>
                   </pre>
                   <div className="text-[11px] text-slate-300 space-y-1">
-                    <div><strong className="text-cyan-300">{breakdownLabels.whatLabel}:</strong> {ch.whatItDoes}</div>
-                    <div><strong className="text-amber-300">{breakdownLabels.whyLabel}:</strong> {ch.whyUseIt}</div>
-                    <div className="text-rose-300"><strong>Avoid:</strong> {ch.mistakeToAvoid}</div>
+                    <div>
+                      <strong className="text-cyan-300">{breakdownLabels.whatLabel}:</strong>{' '}
+                      {isEnglish ? ch.whatItDoesEn ?? ch.whatItDoes : ch.whatItDoes}
+                    </div>
+                    <div>
+                      <strong className="text-amber-300">{breakdownLabels.whyLabel}:</strong>{' '}
+                      {isEnglish ? ch.whyUseItEn ?? ch.whyUseIt : ch.whyUseIt}
+                    </div>
+                    <div className="text-rose-300">
+                      <strong>{t.study.avoidLabel}:</strong>{' '}
+                      {isEnglish ? ch.mistakeToAvoidEn ?? ch.mistakeToAvoid : ch.mistakeToAvoid}
+                    </div>
                   </div>
                 </div>
               ))}
@@ -349,7 +398,7 @@ export const StudyNotesView: React.FC<StudyNotesViewProps> = ({
                       }`}
                     >
                       {speakingId === quest.id ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-                      {speakingId === quest.id ? 'Stop' : 'Listen'}
+                      {speakingId === quest.id ? t.study.stop : t.study.listen}
                     </button>
                   )}
                   <button
@@ -357,7 +406,7 @@ export const StudyNotesView: React.FC<StudyNotesViewProps> = ({
                     className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-violet-400 text-xs font-display font-bold text-violet-300 hover:text-white flex items-center gap-1.5 cursor-pointer transition"
                   >
                     <Code2 className="w-3.5 h-3.5" />
-                    Practice →
+                    {t.study.practiceBtn}
                   </button>
                 </div>
               </div>
@@ -412,7 +461,7 @@ export const StudyNotesView: React.FC<StudyNotesViewProps> = ({
                 <div className="flex items-center justify-between gap-2">
                   <div className="text-xs font-display font-bold text-emerald-300 flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4" />
-                    Best Complete Example — {quest.challenge.title}
+                    {t.study.bestExample} — {quest.challenge.title}
                   </div>
                   <button
                     onClick={() => handleCopy(`${quest.id}-sol`, quest.challenge.solutionCode)}
@@ -432,7 +481,7 @@ export const StudyNotesView: React.FC<StudyNotesViewProps> = ({
                 <div className="space-y-2">
                   <div className="text-xs font-display font-bold text-violet-300 flex items-center gap-1.5">
                     <HelpCircle className="w-4 h-4" />
-                    Solved Interview Q&amp;A
+                    {t.study.solvedQa}
                   </div>
                   {quest.quickCheck.map((qa, qaIdx) => (
                     <div key={qaIdx} className="p-3 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-1">
