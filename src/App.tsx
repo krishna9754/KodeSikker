@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { TopHud } from './components/TopHud';
 import { QuestMapView } from './components/QuestMapView';
+import { StudyNotesView } from './components/StudyNotesView';
 import { QuestArenaView } from './components/QuestArenaView';
 import { ExamsView } from './components/ExamsView';
 import { ProjectsView } from './components/ProjectsView';
@@ -240,6 +241,16 @@ export function App() {
             onGoToProjects={() => handleSelectTab('projects')}
             onGoToBugHunt={() => handleSelectTab('bughunt')}
             onGoToVideos={() => handleSelectTab('videos')}
+          />
+        )}
+
+        {activeTab === 'study' && (
+          <StudyNotesView
+            selectedLanguage={progress.selectedLanguage}
+            uiLanguage={progress.uiLanguage}
+            onSelectLanguage={handleSelectLanguage}
+            onOpenArena={(quest) => handleStartQuest(quest, 'code')}
+            onOpenVideo={() => handleSelectTab('videos')}
           />
         )}
 

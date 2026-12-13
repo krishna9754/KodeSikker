@@ -13,6 +13,7 @@ export const UI_LANGUAGE_OPTIONS: { id: UiLanguage; label: string; short: string
 export interface UiStrings {
   nav: {
     map: string;
+    study: string;
     arena: string;
     videos: string;
     exams: string;
@@ -70,6 +71,7 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
   hinglish: {
     nav: {
       map: 'Quest Map',
+      study: 'Study Notes',
       arena: 'Code Arena',
       videos: 'Videos',
       exams: 'Pro Tests',
@@ -126,6 +128,7 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
   en: {
     nav: {
       map: 'Quest Map',
+      study: 'Study Notes',
       arena: 'Code Arena',
       videos: 'Videos',
       exams: 'Pro Tests',
@@ -182,6 +185,7 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
   hi: {
     nav: {
       map: 'क्वेस्ट मैप',
+      study: 'स्टडी नोट्स',
       arena: 'कोड एरीना',
       videos: 'वीडियो',
       exams: 'प्रो टेस्ट',
@@ -238,6 +242,7 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
   ta: {
     nav: {
       map: 'குவெஸ்ட் மேப்',
+      study: 'படிப்பு',
       arena: 'கோட் அரீனா',
       videos: 'வீடியோக்கள்',
       exams: 'தேர்வுகள்',
@@ -294,6 +299,7 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
   te: {
     nav: {
       map: 'క్వెస్ట్ మ్యాప్',
+      study: 'స్టడీ నోట్స్',
       arena: 'కోడ్ అరీనా',
       videos: 'వీడియోలు',
       exams: 'పరీక్షలు',
@@ -350,6 +356,7 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
   kn: {
     nav: {
       map: 'ಕ್ವೆಸ್ಟ್ ಮ್ಯಾಪ್',
+      study: 'ಸ್ಟಡಿ ನೋಟ್ಸ್',
       arena: 'ಕೋಡ್ ಅರೀನಾ',
       videos: 'ವೀಡಿಯೋಗಳು',
       exams: 'ಪರೀಕ್ಷೆಗಳು',
@@ -406,6 +413,7 @@ const DICTIONARY: Record<UiLanguage, UiStrings> = {
   bn: {
     nav: {
       map: 'কোয়েস্ট ম্যাপ',
+      study: 'স্টাডি নোটস',
       arena: 'কোড অ্যারেনা',
       videos: 'ভিডিও',
       exams: 'পরীক্ষা',

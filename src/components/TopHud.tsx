@@ -16,6 +16,7 @@ import {
   Globe2,
   Search,
   Tv2,
+  BookOpen,
 } from 'lucide-react';
 import type { LanguageCategory, LanguageId, NavTab, UiLanguage, UserProgress } from '../types';
 import { getLevelInfo } from '../lib/firebaseSync';
@@ -34,6 +35,7 @@ interface TopHudProps {
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: React.ReactNode }[] = [
   { id: 'map', label: 'Quest Map', icon: <Map className="w-4 h-4" /> },
+  { id: 'study', label: 'Study Notes', icon: <BookOpen className="w-4 h-4" /> },
   { id: 'arena', label: 'Code Arena', icon: <FileCode2 className="w-4 h-4" /> },
   { id: 'videos', label: 'Videos', icon: <Tv2 className="w-4 h-4" /> },
   { id: 'exams', label: 'Pro Tests', icon: <Award className="w-4 h-4" /> },

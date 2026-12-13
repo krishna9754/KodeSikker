@@ -72,7 +72,7 @@ export interface LanguageOption {
 
 export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced' | 'Boss';
 
-export type NavTab = 'map' | 'arena' | 'videos' | 'exams' | 'projects' | 'bughunt' | 'firebase';
+export type NavTab = 'map' | 'study' | 'arena' | 'videos' | 'exams' | 'projects' | 'bughunt' | 'firebase';
 
 export interface Track {
   id: TrackId;
