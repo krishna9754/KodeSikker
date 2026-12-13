@@ -1,9 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronDown, Globe2, Menu, Search, Volume2, VolumeX } from 'lucide-react';
+import { ChevronDown, Globe2, Menu, Search } from 'lucide-react';
 import type { LanguageCategory, LanguageId, NavTab, UiLanguage, UserProgress } from '../types';
 import { ALL_LANGUAGES, ALL_QUESTS } from '../data/catalog';
 import { getStrings, UI_LANGUAGE_OPTIONS } from '../lib/i18n';
-import { mapUiLangToSarvamCode, speakText, stopSpeaking } from '../lib/voice';
 
 interface TopHudProps {
   progress: UserProgress;
@@ -11,7 +10,6 @@ interface TopHudProps {
   onOpenMenu: () => void;
   onSelectLanguage: (langId: LanguageId) => void;
   onSelectUiLanguage: (uiLang: UiLanguage) => void;
-  onToggleSound: () => void;
 }
 
 const CATEGORIES: LanguageCategory[] = ['Mobile', 'Frontend', 'Backend', 'CS & Core', 'Data & Cloud'];
@@ -22,7 +20,6 @@ export const TopHud: React.FC<TopHudProps> = ({
   onOpenMenu,
   onSelectLanguage,
   onSelectUiLanguage,
-  onToggleSound,
 }) => {
   const [langOpen, setLangOpen] = useState(false);
   const [langQuery, setLangQuery] = useState('');
@@ -77,7 +74,7 @@ export const TopHud: React.FC<TopHudProps> = ({
             >
               <Globe2 className="w-3.5 h-3.5 text-cyan-400 hidden sm:block" />
               <span>{currentLang.icon}</span>
-              <span className="hidden xs:inline">{currentLang.shortName}</span>
+              <span className="hidden sm:inline">{currentLang.shortName}</span>
               <ChevronDown className="w-3.5 h-3.5 text-cyan-300" />
             </button>
 
@@ -158,35 +155,6 @@ export const TopHud: React.FC<TopHudProps> = ({
               </option>
             ))}
           </select>
-
-          {/* Sarvam AI Voice & SFX Toggle */}
-          <button
-            onClick={() => {
-              const nextEnabled = !progress.soundEnabled;
-              onToggleSound();
-              if (nextEnabled) {
-                void speakText(
-                  progress.uiLanguage === 'hi'
-                    ? 'कोड सिक्कर वॉयस चालू है'
-                    : 'Kode Sikker voice and sound enabled!',
-                  mapUiLangToSarvamCode(progress.uiLanguage)
-                );
-              } else {
-                stopSpeaking();
-              }
-            }}
-            title={progress.soundEnabled ? 'Voice & SFX ON' : 'Muted'}
-            className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white transition cursor-pointer"
-          >
-            {progress.soundEnabled ? (
-              <Volume2 className="w-4 h-4 text-emerald-400" />
-            ) : (
-              <VolumeX className="w-4 h-4 text-slate-500" />
-            )}
-            <span className="hidden xl:inline text-[11px] font-bold">
-              {progress.soundEnabled ? 'Voice' : 'Muted'}
-            </span>
-          </button>
         </div>
       </div>
     </header>

@@ -240,7 +240,6 @@ export function App() {
           onOpenMenu={() => setMobileMenuOpen(true)}
           onSelectLanguage={handleSelectLanguage}
           onSelectUiLanguage={handleSelectUiLanguage}
-          onToggleSound={handleToggleSound}
         />
 
         <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 py-5 sm:py-7 overflow-x-hidden">
