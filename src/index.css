@@ -7,6 +7,11 @@
 }
 
 @layer base {
+  html, body {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: #080c15;
@@ -21,13 +26,29 @@
     color: #f1f5f9;
   }
 
+  pre {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+    overflow-wrap: break-word;
   }
 
   code, pre, textarea.code-editor {
     font-family: var(--font-mono);
   }
+}
+
+/* Smooth mobile horizontal tab strips without ugly bars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Tactile Game-UI 3D Buttons & Cards */

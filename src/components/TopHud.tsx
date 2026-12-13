@@ -22,7 +22,7 @@ import type { LanguageCategory, LanguageId, NavTab, UiLanguage, UserProgress } f
 import { getLevelInfo } from '../lib/firebaseSync';
 import { ALL_LANGUAGES, ALL_QUESTS } from '../data/catalog';
 import { getStrings, UI_LANGUAGE_OPTIONS } from '../lib/i18n';
-import { speakText, stopSpeaking } from '../lib/voice';
+import { mapUiLangToSarvamCode, speakText, stopSpeaking } from '../lib/voice';
 
 interface TopHudProps {
   progress: UserProgress;
@@ -126,7 +126,7 @@ export const TopHud: React.FC<TopHudProps> = ({
               {langOpen && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setLangOpen(false)} />
-                  <div className="absolute right-0 mt-2 w-80 sm:w-96 max-h-[75vh] flex flex-col z-50 rounded-2xl bg-[#0e1526] border-2 border-slate-700 shadow-2xl overflow-hidden">
+                  <div className="fixed left-3 right-3 top-20 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 max-h-[75vh] flex flex-col z-50 rounded-2xl bg-[#0e1526] border-2 border-slate-700 shadow-2xl overflow-hidden">
                     <div className="p-2.5 border-b border-slate-800 bg-[#0b1020]">
                       <div className="relative">
                         <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -199,7 +199,7 @@ export const TopHud: React.FC<TopHudProps> = ({
               onChange={(e) => onSelectUiLanguage(e.target.value as UiLanguage)}
               aria-label="Website display language"
               title="Change website language (Hinglish, English, Hindi, Tamil, Telugu...)"
-              className="bg-slate-900/95 border border-violet-500/50 hover:border-violet-400 focus:outline-none rounded-xl px-2.5 py-1.5 text-xs font-display font-bold text-violet-200 cursor-pointer"
+              className="bg-slate-900/95 border border-violet-500/50 hover:border-violet-400 focus:outline-none rounded-xl px-2 sm:px-2.5 py-1.5 text-xs font-display font-bold text-violet-200 cursor-pointer max-w-[130px] sm:max-w-none"
             >
               {UI_LANGUAGE_OPTIONS.map((opt) => (
                 <option key={opt.id} value={opt.id} className="bg-slate-900 text-white">
@@ -252,11 +252,11 @@ export const TopHud: React.FC<TopHudProps> = ({
                 const nextEnabled = !progress.soundEnabled;
                 onToggleSound();
                 if (nextEnabled) {
-                  speakText(
+                  void speakText(
                     progress.uiLanguage === 'hi'
                       ? 'कोड सिक्कर वॉयस चालू है'
                       : 'Kode Sikker voice and sound enabled!',
-                    progress.uiLanguage === 'hi' ? 'hi-IN' : 'en-IN'
+                    mapUiLangToSarvamCode(progress.uiLanguage)
                   );
                 } else {
                   stopSpeaking();
@@ -278,7 +278,7 @@ export const TopHud: React.FC<TopHudProps> = ({
         </div>
 
         {/* Navigation Bar */}
-        <nav className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1">
+        <nav className="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
           {NAV_ITEMS.map((item) => {
             const active = activeTab === item.id;
             return (

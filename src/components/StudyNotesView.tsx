@@ -17,7 +17,7 @@ import {
 import { ALL_LANGUAGES, ALL_QUESTS, ALL_TRACKS } from '../data/catalog';
 import { DEEP_FOUNDATION_CHAPTERS } from '../data/deepNotes';
 import { explainQuestConcepts, getBreakdownLabels } from '../lib/conceptExplainer';
-import { speakText, stopSpeaking } from '../lib/voice';
+import { mapUiLangToSarvamCode, speakText, stopSpeaking } from '../lib/voice';
 import type { LanguageId, Quest, TrackId, UiLanguage } from '../types';
 
 interface StudyNotesViewProps {
@@ -106,7 +106,7 @@ export const StudyNotesView: React.FC<StudyNotesViewProps> = ({
       return;
     }
     setSpeakingId(id);
-    speakText(text, uiLanguage === 'hi' ? 'hi-IN' : 'en-IN');
+    void speakText(text, mapUiLangToSarvamCode(uiLanguage));
   };
 
   return (

@@ -231,7 +231,7 @@ export function App() {
         onRefillHearts={handleRefillHearts}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-8 overflow-x-hidden">
         {activeTab === 'map' && (
           <QuestMapView
             progress={progress}
