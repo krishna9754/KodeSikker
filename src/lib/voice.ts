@@ -74,10 +74,10 @@ function speakWithBrowser(text: string, langCode: string): void {
 export async function speakText(
   text: string,
   langCode: string = 'hi-IN',
-  speaker: string = 'anushka'
+  speaker: string = 'shubh'
 ): Promise<'sarvam' | 'browser'> {
   stopSpeaking();
-  const clean = text.replace(/`+/g, '').replace(/\*\*+/g, '').trim().slice(0, 1400);
+  const clean = text.replace(/`+/g, '').replace(/\*\*+/g, '').trim().slice(0, 2400);
   if (!clean) return 'browser';
 
   try {
@@ -86,15 +86,17 @@ export async function speakText(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         text: clean,
+        language_code: langCode,
         target_language_code: langCode,
         speaker,
       }),
     });
 
     if (res.ok) {
-      const data = (await res.json()) as { audio?: string; format?: string };
+      const data = (await res.json()) as { audio?: string; mime?: string; format?: string };
       if (data.audio) {
-        const audio = new Audio(`data:audio/${data.format || 'wav'};base64,${data.audio}`);
+        const mime = data.mime || `audio/${data.format || 'mpeg'}`;
+        const audio = new Audio(`data:${mime};base64,${data.audio}`);
         currentAudio = audio;
         lastProvider = 'sarvam';
         await audio.play();
